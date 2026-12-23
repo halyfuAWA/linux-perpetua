@@ -19,6 +19,23 @@ The values below come from the live FDT. They are downstream Qualcomm MDSS prope
 - PHY timing bytes `00 24 0a 0a 1a 19 09 0a 09 02 04 00 1e 0f`
 - downstream initialization stream 2150 bytes, 162 command records for timing 0
 
+The stock FDT resolves the DSI0 panel supply phandles to these RPMh VRM
+resources. The regulator constraints, initial voltages, and panel supply
+entries agree.
+
+| Supply | Stock rail | RPMh resource | Voltage |
+| --- | --- | --- | --- |
+| `vddio` | `pm_v6d_l3` | `ldod3` | 1.800 V |
+| `vddd` | `pm_v6g_l2` | `ldog2` | 1.250 V |
+| `vci` | `pm_humu_l13` | `ldob13` | 3.000 V |
+
+The MTP DTS defines PM8550VS instances `d` and `g` and PM8550 LDO13 on
+instance `b`. Only the latter already provides the matching `ldob13` node at
+3.000 V. The PM8550VS driver uses 8 mV voltage increments from 320 mV, so
+1.250 V is absent from the exposed table. The D and G LDO input supplies
+also need board-specific evidence. DSI0 and the primary panel remain
+disabled pending resolution.
+
 ## Secondary
 
 - resolution 1208 x 1392

@@ -28,28 +28,68 @@ GADGET_INIT = """#!/bin/sh /etc/rc.common
 START=19
 STOP=81
 
-CONFIGFS=/sys/kernel/config/usb_gadget
-GADGET=$CONFIGFS/ruyi
+UDCS=/sys/class/udc
+CONFIGFS=/sys/kernel/config
+GADGET=$CONFIGFS/usb_gadget/ruyi
 
-start() {
-\t[ -d /sys/class/udc ] || return 0
-\tset -- /sys/class/udc/*
-\t[ -e "$1" ] || return 0
-\t[ -d /sys/kernel/config ] || mkdir -p /sys/kernel/config
-\tgrep -q ' /sys/kernel/config configfs ' /proc/mounts || mount -t configfs none /sys/kernel/config
-\tmkdir -p "$GADGET" "$GADGET/strings/0x409" "$GADGET/configs/c.1/strings/0x409"
-\tprintf '%s' '0x1d6b' > "$GADGET/idVendor"
-\tprintf '%s' '0x0104' > "$GADGET/idProduct"
-\tprintf '%s' 'Ruyi' > "$GADGET/strings/0x409/manufacturer"
-\tprintf '%s' 'MIX Flip Linux' > "$GADGET/strings/0x409/product"
-\tprintf '%s' 'Ruyi USB Ethernet' > "$GADGET/configs/c.1/strings/0x409/configuration"
-\tmkdir -p "$GADGET/functions/ecm.usb0"
-\tln -sfn "$GADGET/functions/ecm.usb0" "$GADGET/configs/c.1/ecm.usb0"
-\tif [ -z "$(cat "$GADGET/UDC")" ]; then
-\t\tprintf '%s' "$(basename "$1")" > "$GADGET/UDC"
-\tfi
-}
+start() (
+	# rcS and gadget hotplug can both run while DWC3 is probing.
+	exec 9>/tmp/ruyi-usb-gadget.lock || exit 1
+	flock -x 9 || exit 1
+	set -- "$UDCS"/*
+	[ -e "$1" ] || exit 0
+	udc=$1
+
+	grep -q " $CONFIGFS configfs " /proc/mounts ||
+		mount -t configfs none "$CONFIGFS" || exit 1
+	if [ -f "$GADGET/UDC" ]; then
+		bound=$(cat "$GADGET/UDC") || exit 1
+		[ -z "$bound" ] || exit 0
+	fi
+
+	mkdir -p "$GADGET/strings/0x409" "$GADGET/configs/c.1/strings/0x409" || exit 1
+	printf '%s' '0x1d6b' > "$GADGET/idVendor" || exit 1
+	printf '%s' '0x0104' > "$GADGET/idProduct" || exit 1
+	printf '%s' 'Ruyi' > "$GADGET/strings/0x409/manufacturer" || exit 1
+	printf '%s' 'MIX Flip Linux' > "$GADGET/strings/0x409/product" || exit 1
+	printf '%s' 'Ruyi USB Ethernet' > "$GADGET/configs/c.1/strings/0x409/configuration" || exit 1
+	mkdir -p "$GADGET/functions/ecm.usb0" || exit 1
+	link=$GADGET/configs/c.1/ecm.usb0
+	if [ ! -L "$link" ]; then
+		ln -s "$GADGET/functions/ecm.usb0" "$link" || exit 1
+	fi
+	# The add event can arrive just before the device is ready to probe.
+	for attempt in 1 2 3; do
+		[ -e "$udc" ] || exit 0
+		if printf '%s' "${udc##*/}" > "$GADGET/UDC"; then
+			exit 0
+		fi
+		[ "$attempt" = 3 ] || sleep 1
+	done
+	exit 1
+)
 """
+
+# The class device in /sys/class/udc appears before the bindable gadget bus
+# device. OpenWrt procd routes the latter's add event to hotplug.d/gadget.
+GADGET_HOTPLUG = """[ "$ACTION" = add ] || return 0
+/etc/init.d/ruyi-usb-gadget start
+"""
+
+
+def configure_entries(entries):
+    if "init" not in entries:
+        raise ValueError("OpenWrt archive does not contain /init")
+    regular = stat.S_IFREG | 0o644
+    entries["etc/config/network"] = (regular, 0, 0, 1, 0, 0, 0, 0, 0, NETWORK.encode())
+    entries["etc/config/dhcp"] = (regular, 0, 0, 1, 0, 0, 0, 0, 0, entries["etc/config/dhcp"][9] + b"\n" + DHCP.encode())
+    executable = stat.S_IFREG | 0o755
+    entries["etc/init.d/ruyi-usb-gadget"] = (executable, 0, 0, 1, 0, 0, 0, 0, 0, GADGET_INIT.encode())
+    directory = stat.S_IFDIR | 0o755
+    entries.setdefault("etc/hotplug.d/gadget", (directory, 0, 0, 2, 0, 0, 0, 0, 0, b""))
+    entries["etc/hotplug.d/gadget/20-ruyi-usb"] = (regular, 0, 0, 1, 0, 0, 0, 0, 0, GADGET_HOTPLUG.encode())
+    symlink = stat.S_IFLNK | 0o777
+    entries["etc/rc.d/S19ruyi-usb-gadget"] = (symlink, 0, 0, 1, 0, 0, 0, 0, 0, b"../init.d/ruyi-usb-gadget")
 
 def parse_newc(data):
     entries = {}
@@ -98,15 +138,7 @@ def main():
     if hashlib.sha256(compressed).hexdigest() != SHA256:
         raise ValueError("OpenWrt archive SHA256 does not match the pinned release")
     entries = parse_newc(gzip.decompress(compressed))
-    if "init" not in entries:
-        raise ValueError("OpenWrt archive does not contain /init")
-    regular = stat.S_IFREG | 0o644
-    entries["etc/config/network"] = (regular, 0, 0, 1, 0, 0, 0, 0, 0, NETWORK.encode())
-    entries["etc/config/dhcp"] = (regular, 0, 0, 1, 0, 0, 0, 0, 0, entries["etc/config/dhcp"][9] + b"\n" + DHCP.encode())
-    executable = stat.S_IFREG | 0o755
-    entries["etc/init.d/ruyi-usb-gadget"] = (executable, 0, 0, 1, 0, 0, 0, 0, 0, GADGET_INIT.encode())
-    symlink = stat.S_IFLNK | 0o777
-    entries["etc/rc.d/S19ruyi-usb-gadget"] = (symlink, 0, 0, 1, 0, 0, 0, 0, 0, b"../init.d/ruyi-usb-gadget")
+    configure_entries(entries)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(encode_newc(entries))
     result = {"source_sha256": SHA256, "entries": len(entries), "network_address": "192.168.7.1/24",

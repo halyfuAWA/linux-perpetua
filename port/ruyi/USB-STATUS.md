@@ -6,7 +6,12 @@ The collected read-only stock FDT configures the DWC3 controller at
 uses UTMI as the pipe clock, and removes the inherited SuperSpeed connector
 and controller graph ports.
 
-`configure_rootfs.py` validates the pinned upstream archive hash, parses the compressed newc archive, preserves existing entries, adds the ECM init script and its ordered boot link, configures the `usb0` address and DHCP service, and emits an uncompressed newc archive for the kernel's `INITRAMFS_SOURCE`. The script does not configure the gadget until boot. A UDC must appear under `/sys/class/udc` for it to bind.
+`configure_rootfs.py` validates the pinned upstream archive hash and emits an
+uncompressed newc archive for the kernel's `INITRAMFS_SOURCE`. The original
+`/init` switches to tmpfs and starts `/sbin/init`. OpenWrt starts the ECM
+service at S19, before S20 network, and invokes it again on a `gadget` add
+event when the UDC appears later. Both paths use the same locked setup.
+The OpenWrt `usb` interface requests `192.168.7.1/24` on `usb0` with DHCP.
 
 ## Supplies and tuning
 The stock FDT resolves the HS PHY supplies to PM8550VE L1I and L3I and the
