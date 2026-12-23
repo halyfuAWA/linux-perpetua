@@ -18,6 +18,13 @@ jobs:
           ARCH=arm64 LLVM=1 devices/config ruyi out
           scripts/config --file out/.config --enable DRM_PANEL_XIAOMI_N8 --disable DEBUG_INFO --disable DEBUG_INFO_BTF --disable DEBUG_INFO_BTF_MODULES
           make O=out ARCH=arm64 LLVM=1 olddefconfig
+          test "$(scripts/config --file out/.config --state DRM_PANEL_XIAOMI_N8)" = y
+          # Fixed commands only, with no event-controlled shell inputs.
+      - name: Validate panel binding
+        run: |
+          python3 -m venv /tmp/ruyi-schema
+          /tmp/ruyi-schema/bin/pip install dtschema
+          PATH="/tmp/ruyi-schema/bin:$PATH" make O=out ARCH=arm64 LLVM=1 dt_binding_check DT_SCHEMA_FILES=display/panel/xiaomi,n8.yaml
       - name: Build kernel and ruyi baseline DTB
         run: make O=out ARCH=arm64 LLVM=1 -j$(nproc) Image qcom/sm8650-xiaomi-ruyi.dtb
       - name: Record limitations
@@ -27,7 +34,7 @@ jobs:
           cp out/arch/arm64/boot/dts/qcom/sm8650-xiaomi-ruyi.dtb artifacts/
           cp out/.config artifacts/kernel.config
           git rev-parse HEAD > artifacts/source-commit.txt
-          printf '%s\n' 'Build validation only. MTP reference DTB is not a ruyi DTB. No boot image is supplied. Do not flash these artifacts.' > artifacts/README.txt
+          printf '%s\n' 'Compile baseline using MTP hardware nodes. Ruyi wiring remains unverified. No boot image is supplied. Do not flash these artifacts.' > artifacts/README.txt
       - uses: actions/upload-artifact@v4
         with:
           name: sm8650-build-validation-only

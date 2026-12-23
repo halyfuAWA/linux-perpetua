@@ -7,7 +7,7 @@ $schema: http://devicetree.org/meta-schemas/core.yaml#
 title: Xiaomi MIX Flip 1 (ruyi) N8 AMOLED DSI panels
 
 maintainers:
-  - Xiaomi MIX Flip Linux contributors
+  - halyfuAWA <halyfuAWA@users.noreply.github.com>
 
 description:
   The 1224x2912 inner foldable AMOLED panel and 1208x1392 cover AMOLED
@@ -21,7 +21,7 @@ properties:
   compatible:
     enum:
       - xiaomi,n8-prim-42-02-0a
-      - xiaomi,n8-sec-42-02-0a
+      - xiaomi,n8-sec-p11-42-02-0a
 
   reg:
     maxItems: 1

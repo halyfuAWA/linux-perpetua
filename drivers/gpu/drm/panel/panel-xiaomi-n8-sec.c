@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
-// Copyright (c) 2026 FIXME
 // Generated with linux-mdss-dsi-panel-driver-generator from vendor device tree:
-//   Copyright (c) 2013, The Linux Foundation. All rights reserved. (FIXME)
+// Source: ruyi live FDT. Generated output is experimental and untested.
 
 #include <linux/delay.h>
 #include <linux/device-id/of.h>
@@ -18,7 +17,7 @@
 #include <drm/drm_panel.h>
 #include <drm/drm_probe_helper.h>
 
-struct n8_42_02_0a_sec_dsc {
+struct n8_42_02_0a_sec_p11_dsc {
 	struct drm_panel panel;
 	struct mipi_dsi_device *dsi;
 	struct drm_dsc_config dsc;
@@ -26,19 +25,19 @@ struct n8_42_02_0a_sec_dsc {
 	struct gpio_desc *reset_gpio;
 };
 
-static const struct regulator_bulk_data n8_42_02_0a_sec_dsc_supplies[] = {
+static const struct regulator_bulk_data n8_42_02_0a_sec_p11_dsc_supplies[] = {
 	{ .supply = "vddio" },
 	{ .supply = "vddd" },
 	{ .supply = "vci" },
 };
 
 static inline
-struct n8_42_02_0a_sec_dsc *to_n8_42_02_0a_sec_dsc(struct drm_panel *panel)
+struct n8_42_02_0a_sec_p11_dsc *to_n8_42_02_0a_sec_p11_dsc(struct drm_panel *panel)
 {
-	return container_of_const(panel, struct n8_42_02_0a_sec_dsc, panel);
+	return container_of_const(panel, struct n8_42_02_0a_sec_p11_dsc, panel);
 }
 
-static void n8_42_02_0a_sec_dsc_reset(struct n8_42_02_0a_sec_dsc *ctx)
+static void n8_42_02_0a_sec_p11_dsc_reset(struct n8_42_02_0a_sec_p11_dsc *ctx)
 {
 	gpiod_set_value_cansleep(ctx->reset_gpio, 0);
 	usleep_range(1000, 2000);
@@ -48,7 +47,7 @@ static void n8_42_02_0a_sec_dsc_reset(struct n8_42_02_0a_sec_dsc *ctx)
 	usleep_range(10000, 11000);
 }
 
-static int n8_42_02_0a_sec_dsc_on(struct n8_42_02_0a_sec_dsc *ctx)
+static int n8_42_02_0a_sec_p11_dsc_on(struct n8_42_02_0a_sec_p11_dsc *ctx)
 {
 	struct mipi_dsi_multi_context dsi_ctx = { .dsi = ctx->dsi };
 
@@ -209,6 +208,48 @@ static int n8_42_02_0a_sec_dsc_on(struct n8_42_02_0a_sec_dsc *ctx)
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x88,
 				     0x01, 0x02, 0x5c, 0x04, 0xe0, 0x00, 0x00,
 				     0x00, 0x00);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0xaa, 0x55, 0xa5, 0x80);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x2a);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xf4, 0x08);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0xaa, 0x55, 0xa5, 0x82);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x09);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xf2, 0xff);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xf0,
+				     0x55, 0xaa, 0x52, 0x08, 0x01);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x06);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xc5, 0x0a, 0x0a);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe5, 0x00);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0xa2);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe7,
+				     0xff, 0xff, 0xff, 0xff, 0xff);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x01);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe7, 0x24);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x02);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe7, 0x20);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x07);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe7, 0x24);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x0c);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe7, 0x18);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x11);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe7, 0x0c);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0xb6);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe2,
+				     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				     0x00);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0xbe);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe2,
+				     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				     0x00, 0x00);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0xce);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe2,
+				     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				     0x00);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0xd6);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xe2,
+				     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				     0x00, 0x00);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xf0,
 				     0x55, 0xaa, 0x52, 0x08, 0x02);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xbe, 0x13);
@@ -233,7 +274,7 @@ static int n8_42_02_0a_sec_dsc_on(struct n8_42_02_0a_sec_dsc *ctx)
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x0c);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xfd, 0x08);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x10);
-	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xfb, 0x04);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xfb, 0x40);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xff, 0xaa, 0x55, 0xa5, 0x80);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0x6f, 0x15);
 	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xf8, 0x01, 0x8d);
@@ -272,6 +313,12 @@ static int n8_42_02_0a_sec_dsc_on(struct n8_42_02_0a_sec_dsc *ctx)
 				     0x41, 0x1b, 0x06, 0x2a, 0x22, 0x06, 0x41,
 				     0x1b, 0x06, 0x2a, 0x22, 0x06, 0x41, 0x1b,
 				     0x06, 0x2a, 0x22, 0x06, 0x41, 0x1b);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xf0,
+				     0x55, 0xaa, 0x52, 0x08, 0x08);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xc2, 0xf7);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xf0,
+				     0x55, 0xaa, 0x52, 0x08, 0x04);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xbb, 0xf3);
 	mipi_dsi_dcs_exit_sleep_mode_multi(&dsi_ctx);
 	mipi_dsi_msleep(&dsi_ctx, 120);
 	mipi_dsi_dcs_set_display_on_multi(&dsi_ctx);
@@ -279,7 +326,7 @@ static int n8_42_02_0a_sec_dsc_on(struct n8_42_02_0a_sec_dsc *ctx)
 	return dsi_ctx.accum_err;
 }
 
-static int n8_42_02_0a_sec_dsc_off(struct n8_42_02_0a_sec_dsc *ctx)
+static int n8_42_02_0a_sec_p11_dsc_off(struct n8_42_02_0a_sec_p11_dsc *ctx)
 {
 	struct mipi_dsi_multi_context dsi_ctx = { .dsi = ctx->dsi };
 
@@ -291,26 +338,26 @@ static int n8_42_02_0a_sec_dsc_off(struct n8_42_02_0a_sec_dsc *ctx)
 	return dsi_ctx.accum_err;
 }
 
-static int n8_42_02_0a_sec_dsc_prepare(struct drm_panel *panel)
+static int n8_42_02_0a_sec_p11_dsc_prepare(struct drm_panel *panel)
 {
-	struct n8_42_02_0a_sec_dsc *ctx = to_n8_42_02_0a_sec_dsc(panel);
+	struct n8_42_02_0a_sec_p11_dsc *ctx = to_n8_42_02_0a_sec_p11_dsc(panel);
 	struct device *dev = &ctx->dsi->dev;
 	struct drm_dsc_picture_parameter_set pps;
 	int ret;
 
-	ret = regulator_bulk_enable(ARRAY_SIZE(n8_42_02_0a_sec_dsc_supplies), ctx->supplies);
+	ret = regulator_bulk_enable(ARRAY_SIZE(n8_42_02_0a_sec_p11_dsc_supplies), ctx->supplies);
 	if (ret < 0) {
 		dev_err(dev, "Failed to enable regulators: %d\n", ret);
 		return ret;
 	}
 
-	n8_42_02_0a_sec_dsc_reset(ctx);
+	n8_42_02_0a_sec_p11_dsc_reset(ctx);
 
-	ret = n8_42_02_0a_sec_dsc_on(ctx);
+	ret = n8_42_02_0a_sec_p11_dsc_on(ctx);
 	if (ret < 0) {
 		dev_err(dev, "Failed to initialize panel: %d\n", ret);
 		gpiod_set_value_cansleep(ctx->reset_gpio, 1);
-		regulator_bulk_disable(ARRAY_SIZE(n8_42_02_0a_sec_dsc_supplies), ctx->supplies);
+		regulator_bulk_disable(ARRAY_SIZE(n8_42_02_0a_sec_p11_dsc_supplies), ctx->supplies);
 		return ret;
 	}
 
@@ -333,23 +380,23 @@ static int n8_42_02_0a_sec_dsc_prepare(struct drm_panel *panel)
 	return 0;
 }
 
-static int n8_42_02_0a_sec_dsc_unprepare(struct drm_panel *panel)
+static int n8_42_02_0a_sec_p11_dsc_unprepare(struct drm_panel *panel)
 {
-	struct n8_42_02_0a_sec_dsc *ctx = to_n8_42_02_0a_sec_dsc(panel);
+	struct n8_42_02_0a_sec_p11_dsc *ctx = to_n8_42_02_0a_sec_p11_dsc(panel);
 	struct device *dev = &ctx->dsi->dev;
 	int ret;
 
-	ret = n8_42_02_0a_sec_dsc_off(ctx);
+	ret = n8_42_02_0a_sec_p11_dsc_off(ctx);
 	if (ret < 0)
 		dev_err(dev, "Failed to un-initialize panel: %d\n", ret);
 
 	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
-	regulator_bulk_disable(ARRAY_SIZE(n8_42_02_0a_sec_dsc_supplies), ctx->supplies);
+	regulator_bulk_disable(ARRAY_SIZE(n8_42_02_0a_sec_p11_dsc_supplies), ctx->supplies);
 
 	return 0;
 }
 
-static const struct drm_display_mode n8_42_02_0a_sec_dsc_mode = {
+static const struct drm_display_mode n8_42_02_0a_sec_p11_dsc_mode = {
 	.clock = (1208 + 14 + 8 + 8) * (1392 + 32 + 2 + 310) * 120 / 1000,
 	.hdisplay = 1208,
 	.hsync_start = 1208 + 14,
@@ -359,38 +406,38 @@ static const struct drm_display_mode n8_42_02_0a_sec_dsc_mode = {
 	.vsync_start = 1392 + 32,
 	.vsync_end = 1392 + 32 + 2,
 	.vtotal = 1392 + 32 + 2 + 310,
-	.width_mm = 668,
-	.height_mm = 769,
+	.width_mm = 67,
+	.height_mm = 77,
 	.type = DRM_MODE_TYPE_DRIVER,
 };
 
-static int n8_42_02_0a_sec_dsc_get_modes(struct drm_panel *panel,
-					 struct drm_connector *connector)
+static int n8_42_02_0a_sec_p11_dsc_get_modes(struct drm_panel *panel,
+					     struct drm_connector *connector)
 {
-	return drm_connector_helper_get_modes_fixed(connector, &n8_42_02_0a_sec_dsc_mode);
+	return drm_connector_helper_get_modes_fixed(connector, &n8_42_02_0a_sec_p11_dsc_mode);
 }
 
-static const struct drm_panel_funcs n8_42_02_0a_sec_dsc_panel_funcs = {
-	.prepare = n8_42_02_0a_sec_dsc_prepare,
-	.unprepare = n8_42_02_0a_sec_dsc_unprepare,
-	.get_modes = n8_42_02_0a_sec_dsc_get_modes,
+static const struct drm_panel_funcs n8_42_02_0a_sec_p11_dsc_panel_funcs = {
+	.prepare = n8_42_02_0a_sec_p11_dsc_prepare,
+	.unprepare = n8_42_02_0a_sec_p11_dsc_unprepare,
+	.get_modes = n8_42_02_0a_sec_p11_dsc_get_modes,
 };
 
-static int n8_42_02_0a_sec_dsc_probe(struct mipi_dsi_device *dsi)
+static int n8_42_02_0a_sec_p11_dsc_probe(struct mipi_dsi_device *dsi)
 {
 	struct device *dev = &dsi->dev;
-	struct n8_42_02_0a_sec_dsc *ctx;
+	struct n8_42_02_0a_sec_p11_dsc *ctx;
 	int ret;
 
-	ctx = devm_drm_panel_alloc(dev, struct n8_42_02_0a_sec_dsc, panel,
-				   &n8_42_02_0a_sec_dsc_panel_funcs,
+	ctx = devm_drm_panel_alloc(dev, struct n8_42_02_0a_sec_p11_dsc, panel,
+				   &n8_42_02_0a_sec_p11_dsc_panel_funcs,
 				   DRM_MODE_CONNECTOR_DSI);
 	if (IS_ERR(ctx))
 		return PTR_ERR(ctx);
 
 	ret = devm_regulator_bulk_get_const(dev,
-					    ARRAY_SIZE(n8_42_02_0a_sec_dsc_supplies),
-					    n8_42_02_0a_sec_dsc_supplies,
+					    ARRAY_SIZE(n8_42_02_0a_sec_p11_dsc_supplies),
+					    n8_42_02_0a_sec_p11_dsc_supplies,
 					    &ctx->supplies);
 	if (ret < 0)
 		return ret;
@@ -405,7 +452,8 @@ static int n8_42_02_0a_sec_dsc_probe(struct mipi_dsi_device *dsi)
 
 	dsi->lanes = 2;
 	dsi->format = MIPI_DSI_FMT_RGB101010;
-	dsi->mode_flags = MIPI_DSI_CLOCK_NON_CONTINUOUS | MIPI_DSI_MODE_LPM;
+	dsi->mode_flags = MIPI_DSI_MODE_DSC_ALL_SLICES_IN_PKT |
+			  MIPI_DSI_CLOCK_NON_CONTINUOUS | MIPI_DSI_MODE_LPM;
 
 	ctx->panel.prepare_prev_first = true;
 
@@ -419,7 +467,7 @@ static int n8_42_02_0a_sec_dsc_probe(struct mipi_dsi_device *dsi)
 	ctx->dsc.dsc_version_major = 1;
 	ctx->dsc.dsc_version_minor = 2;
 
-	ctx->dsc.slice_per_pkt = 2;
+	/* Two DSC slices are packed using the DSI mode flag above. */
 	ctx->dsc.slice_height = 12;
 	ctx->dsc.slice_width = 604;
 	/*
@@ -435,21 +483,21 @@ static int n8_42_02_0a_sec_dsc_probe(struct mipi_dsi_device *dsi)
 	return devm_mipi_dsi_attach(dev, dsi);
 }
 
-static const struct of_device_id n8_42_02_0a_sec_dsc_of_match[] = {
-	{ .compatible = "xiaomi,n8-sec-42-02-0a" }, // FIXME
+static const struct of_device_id n8_42_02_0a_sec_p11_dsc_of_match[] = {
+	{ .compatible = "xiaomi,n8-sec-p11-42-02-0a" },
 	{ /* sentinel */ }
 };
-MODULE_DEVICE_TABLE(of, n8_42_02_0a_sec_dsc_of_match);
+MODULE_DEVICE_TABLE(of, n8_42_02_0a_sec_p11_dsc_of_match);
 
-static struct mipi_dsi_driver n8_42_02_0a_sec_dsc_driver = {
-	.probe = n8_42_02_0a_sec_dsc_probe,
+static struct mipi_dsi_driver n8_42_02_0a_sec_p11_dsc_driver = {
+	.probe = n8_42_02_0a_sec_p11_dsc_probe,
 	.driver = {
-		.name = "panel-n8-42-02-0a-sec-dsc",
-		.of_match_table = n8_42_02_0a_sec_dsc_of_match,
+		.name = "panel-n8-42-02-0a-sec-p11-dsc",
+		.of_match_table = n8_42_02_0a_sec_p11_dsc_of_match,
 	},
 };
-module_mipi_dsi_driver(n8_42_02_0a_sec_dsc_driver);
+module_mipi_dsi_driver(n8_42_02_0a_sec_p11_dsc_driver);
 
-MODULE_AUTHOR("Xiaomi MIX Flip ruyi community");
+
 MODULE_DESCRIPTION("DRM driver for xiaomi n8 42 02 0a sec cmd mode dsc dsi panel");
 MODULE_LICENSE("GPL");

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
-// Copyright (c) 2026 FIXME
 // Generated with linux-mdss-dsi-panel-driver-generator from vendor device tree:
-//   Copyright (c) 2013, The Linux Foundation. All rights reserved. (FIXME)
+// Source: ruyi live FDT. Generated output is experimental and untested.
 
 #include <linux/delay.h>
 #include <linux/device-id/of.h>
@@ -413,8 +412,8 @@ static const struct drm_display_mode n8_42_02_0a_prim_dsc_mode = {
 	.vsync_start = 2912 + 73,
 	.vsync_end = 2912 + 73 + 4,
 	.vtotal = 2912 + 73 + 4 + 63,
-	.width_mm = 675,
-	.height_mm = 1606,
+	.width_mm = 68,
+	.height_mm = 161,
 	.type = DRM_MODE_TYPE_DRIVER,
 };
 
@@ -459,7 +458,8 @@ static int n8_42_02_0a_prim_dsc_probe(struct mipi_dsi_device *dsi)
 
 	dsi->lanes = 4;
 	dsi->format = MIPI_DSI_FMT_RGB101010;
-	dsi->mode_flags = MIPI_DSI_CLOCK_NON_CONTINUOUS | MIPI_DSI_MODE_LPM;
+	dsi->mode_flags = MIPI_DSI_MODE_DSC_ALL_SLICES_IN_PKT |
+			  MIPI_DSI_CLOCK_NON_CONTINUOUS | MIPI_DSI_MODE_LPM;
 
 	ctx->panel.prepare_prev_first = true;
 
@@ -473,7 +473,7 @@ static int n8_42_02_0a_prim_dsc_probe(struct mipi_dsi_device *dsi)
 	ctx->dsc.dsc_version_major = 1;
 	ctx->dsc.dsc_version_minor = 2;
 
-	ctx->dsc.slice_per_pkt = 2;
+	/* Two DSC slices are packed using the DSI mode flag above. */
 	ctx->dsc.slice_height = 32;
 	ctx->dsc.slice_width = 612;
 	/*
@@ -490,7 +490,7 @@ static int n8_42_02_0a_prim_dsc_probe(struct mipi_dsi_device *dsi)
 }
 
 static const struct of_device_id n8_42_02_0a_prim_dsc_of_match[] = {
-	{ .compatible = "xiaomi,n8-prim-42-02-0a" }, // FIXME
+	{ .compatible = "xiaomi,n8-prim-42-02-0a" },
 	{ /* sentinel */ }
 };
 MODULE_DEVICE_TABLE(of, n8_42_02_0a_prim_dsc_of_match);
@@ -504,6 +504,6 @@ static struct mipi_dsi_driver n8_42_02_0a_prim_dsc_driver = {
 };
 module_mipi_dsi_driver(n8_42_02_0a_prim_dsc_driver);
 
-MODULE_AUTHOR("Xiaomi MIX Flip ruyi community");
+
 MODULE_DESCRIPTION("DRM driver for xiaomi n8 42 02 0a prim cmd mode dsc dsi panel");
 MODULE_LICENSE("GPL");
