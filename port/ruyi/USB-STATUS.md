@@ -14,7 +14,11 @@ OpenWrt `config_generate` exits early when both network and system files
 already exist. The ECM service starts at S19, before S20 network, and is
 invoked again on a `gadget` add event when the UDC appears later. Both paths
 use the same locked setup. The `usb` interface requests `192.168.7.1/24` on
-`usb0` with DHCP.
+`usb0` with DHCP. The USB firewall zone permits device input but not
+forwarding. `firewall4` uses an `inet` nftables ruleset with conntrack, NAT,
+masquerade, rate limiting and reject expressions. The kernel fragment makes
+these features built-in so early firewall setup does not depend on the
+incompatible release-kernel modules packaged in the OpenWrt rootfs.
 
 ## Supplies and tuning
 The stock FDT resolves the HS PHY supplies to PM8550VE L1I and L3I and the
@@ -72,9 +76,6 @@ binding analysis. Mainline currently supplies generic initialization for
 those registers. The current DTS translates the five existing binding
 properties only.
 
-The currently committed kernel workflow completed successfully at
-https://github.com/halyfuAWA/linux-perpetua/actions/runs/51400168416; its DTB
-and kernel jobs passed. A subsequent userspace fix that seeds the loopback
-configuration has passed all 12 local tests and transformed/round-tripped the
-pinned OpenWrt archive locally, but has not yet been pushed or CI-validated.
-The generated initramfs is not hardware-tested.
+The kernel workflow validates the merged configuration and produces an Image
+and DTB for build validation only. This does not verify that firewall4 loads
+its rules on the device or that the host can enumerate and use the USB gadget.
