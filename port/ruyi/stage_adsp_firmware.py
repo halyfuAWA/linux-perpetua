@@ -13,10 +13,13 @@ from pathlib import Path
 
 ELF32_LE = struct.Struct("<16sHHIIIIIHHHHHH")
 PHDR32_LE = struct.Struct("<IIIIIIII")
+PT_LOAD = 1
+QCOM_MDT_TYPE_MASK = 0x07000000
+QCOM_MDT_TYPE_HASH = 0x02000000
 
 
 def inspect_mdt(metadata: bytes) -> list[tuple[int, int]]:
-    """Return (segment index, p_filesz) for non-empty ELF32 load segments."""
+    """Return (segment index, p_filesz) for non-empty PT_LOAD segments."""
     if len(metadata) < ELF32_LE.size:
         raise ValueError("MDT is shorter than an ELF32 header")
     header = ELF32_LE.unpack_from(metadata)
@@ -31,15 +34,33 @@ def inspect_mdt(metadata: bytes) -> list[tuple[int, int]]:
     segments = []
     for index in range(phnum):
         fields = PHDR32_LE.unpack_from(metadata, phoff + index * phentsize)
-        p_type, _offset, _vaddr, _paddr, p_filesz, _memsz, _flags, _align = fields
-        if p_type == 1 and p_filesz:
+        p_type, _offset, _vaddr, _paddr, p_filesz, _memsz, p_flags, _align = fields
+        if p_type == PT_LOAD and p_filesz and (p_flags & QCOM_MDT_TYPE_MASK) != QCOM_MDT_TYPE_HASH:
             segments.append((index, p_filesz))
-    if not segments:
-        raise ValueError("MDT has no non-empty PT_LOAD segments")
     return segments
 
 
-def validate_pair(source: Path, source_stem: str) -> tuple[bytes, list[tuple[int, Path]]]:
+def count_loadable_segments(metadata: bytes) -> int:
+    """Count segments Linux's MDT loader treats as loadable, including BSS."""
+    if len(metadata) < ELF32_LE.size:
+        raise ValueError("MDT is shorter than an ELF32 header")
+    header = ELF32_LE.unpack_from(metadata)
+    phoff, phentsize, phnum = header[5], header[9], header[10]
+    if phentsize != PHDR32_LE.size:
+        raise ValueError(f"unexpected program-header size {phentsize}")
+    if phoff + phentsize * phnum > len(metadata):
+        raise ValueError("program-header table extends beyond MDT")
+    count = 0
+    for index in range(phnum):
+        p_type, _offset, _vaddr, _paddr, _filesz, p_memsz, p_flags, _align = PHDR32_LE.unpack_from(
+            metadata, phoff + index * phentsize
+        )
+        if p_type == PT_LOAD and p_memsz and (p_flags & QCOM_MDT_TYPE_MASK) != QCOM_MDT_TYPE_HASH:
+            count += 1
+    return count
+
+
+def validate_pair(source: Path, source_stem: str) -> tuple[bytes, list[tuple[int, Path]], int]:
     metadata = (source / f"{source_stem}.mdt").read_bytes()
     segments = inspect_mdt(metadata)
     validated = []
@@ -51,11 +72,11 @@ def validate_pair(source: Path, source_stem: str) -> tuple[bytes, list[tuple[int
         if actual_size != expected_size:
             raise ValueError(f"segment {input_path.name} has {actual_size} bytes; expected {expected_size}")
         validated.append((index, input_path))
-    return metadata, validated
+    return metadata, validated, count_loadable_segments(metadata)
 
 
 def stage_pair(source: Path, destination: Path, source_stem: str, target_stem: str) -> dict:
-    metadata, validated = validate_pair(source, source_stem)
+    metadata, validated, loadable_count = validate_pair(source, source_stem)
     destination.mkdir(parents=True, exist_ok=True)
     outputs = []
     mapped_metadata = destination / f"{target_stem}.mbn"
@@ -68,7 +89,8 @@ def stage_pair(source: Path, destination: Path, source_stem: str, target_stem: s
     return {
         "source": source_stem,
         "target": target_stem,
-        "loadable_segments": len(validated),
+        "loadable_segments": loadable_count,
+        "split_file_segments": len(validated),
         "files": [{"path": p.name, "size": p.stat().st_size,
                    "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in outputs],
     }

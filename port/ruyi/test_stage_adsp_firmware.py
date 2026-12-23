@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from stage_adsp_firmware import stage, stage_pair
+from stage_adsp_firmware import count_loadable_segments, stage, stage_pair
 
 ELF32 = struct.Struct("<16sHHIIIIIHHHHHH")
 PHDR = struct.Struct("<IIIIIIII")
@@ -35,8 +35,12 @@ class StageFirmwareTests(unittest.TestCase):
             self.assertEqual({p.name for p in dest.iterdir()},
                              {"adsp.mbn", "adsp.b01", "adsp.b02",
                               "adsp_dtb.mbn", "adsp_dtb.b01", "adsp_dtb.b02"})
-            self.assertEqual(manifest["pairs"][0]["loadable_segments"], 2)
+            self.assertEqual(manifest["pairs"][0]["loadable_segments"], 3)
+            self.assertEqual(manifest["pairs"][0]["split_file_segments"], 2)
             self.assertEqual((dest / "adsp.mbn").read_bytes(), make_mdt())
+
+    def test_loadable_segment_count_includes_bss_segments(self):
+        self.assertEqual(count_loadable_segments(make_mdt()), 3)
 
     def test_missing_segment_fails_before_output_creation(self):
         with tempfile.TemporaryDirectory() as tmp:
