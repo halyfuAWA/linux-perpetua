@@ -1,0 +1,25 @@
+name: Validate ruyi FDT analysis tools
+on:
+  workflow_dispatch:
+  push:
+    branches: [ruyi-openwrt]
+    paths:
+      - 'port/ruyi/inspect_fdt.py'
+      - 'port/ruyi/panel_commands.py'
+      - 'port/ruyi/test_fdt_tools.py'
+      - '.github/workflows/ruyi-fdt-tools.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run parser unit tests
+        run: python3 -m unittest discover -s port/ruyi -p 'test_*.py' -v
+      - name: Validate private FDT is not tracked
+        run: |
+          if git ls-files | grep -E '(^|/)(fdt\.dtb|cmdline\.txt|bootconfig\.txt)$'; then
+            echo 'Private phone data must not be committed'
+            exit 1
+          fi
