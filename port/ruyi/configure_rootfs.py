@@ -23,6 +23,13 @@ config interface 'usb'
 \toption ipaddr '192.168.7.1'
 \toption netmask '255.255.255.0'
 """
+FIREWALL = """config zone
+\toption name 'usb'
+\tlist network 'usb'
+\toption input 'ACCEPT'
+\toption output 'ACCEPT'
+\toption forward 'REJECT'
+"""
 DHCP = """config dhcp 'usb'
 \toption interface 'usb'
 \toption start '100'
@@ -88,6 +95,7 @@ def configure_entries(entries):
         raise ValueError("OpenWrt archive does not contain /init")
     regular = stat.S_IFREG | 0o644
     entries["etc/config/network"] = (regular, 0, 0, 1, 0, 0, 0, 0, 0, NETWORK.encode())
+    entries["etc/config/firewall"] = (regular, 0, 0, 1, 0, 0, 0, 0, 0, entries["etc/config/firewall"][9] + b"\n" + FIREWALL.encode())
     entries["etc/config/dhcp"] = (regular, 0, 0, 1, 0, 0, 0, 0, 0, entries["etc/config/dhcp"][9] + b"\n" + DHCP.encode())
     executable = stat.S_IFREG | 0o755
     entries["etc/init.d/ruyi-usb-gadget"] = (executable, 0, 0, 1, 0, 0, 0, 0, 0, GADGET_INIT.encode())

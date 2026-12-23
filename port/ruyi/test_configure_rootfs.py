@@ -15,7 +15,8 @@ class RootfsTests(unittest.TestCase):
             return (stat.S_IFREG | mode, 0, 0, 1, 0, 0, 0, 0, 0, payload)
 
         original_init = file(0o755, b"#!/bin/sh\nexec switch_root /new_root /sbin/init\n")
-        entries = {"init": original_init, "etc/config/dhcp": file(0o600, b"config dnsmasq\n")}
+        entries = {"init": original_init, "etc/config/dhcp": file(0o600, b"config dnsmasq\n"),
+                   "etc/config/firewall": file(0o600, b"config defaults\n\toption input REJECT\n")}
         configure_entries(entries)
         entries = parse_newc(encode_newc(entries))
         self.assertEqual(entries["init"], original_init)
@@ -27,7 +28,11 @@ class RootfsTests(unittest.TestCase):
         self.assertIn(b"option ipaddr '127.0.0.1'", entries["etc/config/network"][9])
         self.assertIn(b"config interface 'usb'", entries["etc/config/network"][9])
         self.assertIn(b"option device 'usb0'", entries["etc/config/network"][9])
-        self.assertIn(b"option interface 'usb'", entries["etc/config/dhcp"][9])
+        self.assertIn(b"config dhcp 'usb'", entries["etc/config/dhcp"][9])
+        firewall = entries["etc/config/firewall"][9]
+        self.assertIn(b"config zone\n\toption name 'usb'\n\tlist network 'usb'", firewall)
+        self.assertIn(b"option input 'ACCEPT'", firewall)
+        self.assertIn(b"option forward 'REJECT'", firewall)
 
     def test_late_gadget_event_binds_once(self):
         # Exercise the generated shell paths on a temporary filesystem.

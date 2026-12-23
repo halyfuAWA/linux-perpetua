@@ -21,6 +21,9 @@ jobs:
           assert "init" in entries
           assert b"192.168.7.1" in entries["etc/config/network"][9]
           assert b"interface 'usb'" in entries["etc/config/dhcp"][9]
+          firewall = entries["etc/config/firewall"][9]
+          assert b"option name 'usb'" in firewall and b"list network 'usb'" in firewall
+          assert b"option input 'ACCEPT'" in firewall and b"option forward 'REJECT'" in firewall
           assert entries["etc/init.d/ruyi-usb-gadget"][0] & 0o111
           assert entries["etc/rc.d/S19ruyi-usb-gadget"][9] == b"../init.d/ruyi-usb-gadget"
           assert entries["etc/rc.d/S20network"][9] == b"../init.d/network"
