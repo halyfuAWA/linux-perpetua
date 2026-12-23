@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Stage locally held Xiaomi MDT firmware under Linux's requested names.
+
+No firmware is downloaded or shipped by this tool. Inputs must be supplied by
+an authorized local source; output is intended for a private firmware tree.
+"""
+import argparse
+import hashlib
+import json
+import struct
+from pathlib import Path
+
+ELF32_LE = struct.Struct("<16sHHIIIIIHHHHHH")
+PHDR32_LE = struct.Struct("<IIIIIIII")
+
+
+def inspect_mdt(metadata: bytes) -> list[tuple[int, int]]:
+    """Return (segment index, p_filesz) for non-empty ELF32 load segments."""
+    if len(metadata) < ELF32_LE.size:
+        raise ValueError("MDT is shorter than an ELF32 header")
+    header = ELF32_LE.unpack_from(metadata)
+    ident = header[0]
+    if ident[:4] != b"\x7fELF" or ident[4] != 1 or ident[5] != 1:
+        raise ValueError("expected a little-endian ELF32 MDT")
+    phoff, phentsize, phnum = header[5], header[9], header[10]
+    if phentsize != PHDR32_LE.size:
+        raise ValueError(f"unexpected program-header size {phentsize}")
+    if phoff + phentsize * phnum > len(metadata):
+        raise ValueError("program-header table extends beyond MDT")
+    segments = []
+    for index in range(phnum):
+        fields = PHDR32_LE.unpack_from(metadata, phoff + index * phentsize)
+        p_type, _offset, _vaddr, _paddr, p_filesz, _memsz, _flags, _align = fields
+        if p_type == 1 and p_filesz:
+            segments.append((index, p_filesz))
+    if not segments:
+        raise ValueError("MDT has no non-empty PT_LOAD segments")
+    return segments
+
+
+def stage_pair(source: Path, destination: Path, source_stem: str, target_stem: str) -> dict:
+    metadata_path = source / f"{source_stem}.mdt"
+    metadata = metadata_path.read_bytes()
+    segments = inspect_mdt(metadata)
+    validated = []
+    for index, expected_size in segments:
+        input_path = source / f"{source_stem}.b{index:02d}"
+        if not input_path.is_file():
+            raise ValueError(f"missing segment {input_path.name} (expected {expected_size} bytes)")
+        actual_size = input_path.stat().st_size
+        if actual_size != expected_size:
+            raise ValueError(f"segment {input_path.name} has {actual_size} bytes; expected {expected_size}")
+        validated.append((index, input_path))
+    destination.mkdir(parents=True, exist_ok=True)
+    outputs = []
+    mapped_metadata = destination / f"{target_stem}.mbn"
+    mapped_metadata.write_bytes(metadata)
+    outputs.append(mapped_metadata)
+    for index, input_path in validated:
+        output_path = destination / f"{target_stem}.b{index:02d}"
+        output_path.write_bytes(input_path.read_bytes())
+        outputs.append(output_path)
+    return {
+        "source": source_stem,
+        "target": target_stem,
+        "loadable_segments": len(segments),
+        "files": [{"path": p.name, "size": p.stat().st_size,
+                   "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in outputs],
+    }
+
+
+def stage(source: Path, destination: Path) -> dict:
+    pairs = [stage_pair(source, destination, "adsp", "adsp"),
+             stage_pair(source, destination, "adsp_dtb", "adsp_dtb")]
+    return {"format": 1, "firmware_directory": "qcom/sm8650", "pairs": pairs}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="private directory containing Xiaomi .mdt/.bNN files")
+    parser.add_argument("destination", type=Path, help="private qcom/sm8650 firmware directory")
+    args = parser.parse_args()
+    manifest = stage(args.source, args.destination)
+    print(json.dumps(manifest, indent=2))
+
+
+if __name__ == "__main__":
+    main()

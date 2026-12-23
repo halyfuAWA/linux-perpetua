@@ -8,8 +8,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Validate preparation scripts
-        run: python3 -m py_compile port/ruyi/prepare_rootfs.py port/ruyi/configure_rootfs.py port/ruyi/collect_device.py
+      - name: Validate preparation and private firmware staging scripts
+        # Unit tests use synthetic ELF headers only; no proprietary firmware enters CI.
+        run: |
+          python3 -m py_compile port/ruyi/prepare_rootfs.py port/ruyi/configure_rootfs.py port/ruyi/collect_device.py port/ruyi/stage_adsp_firmware.py
+          python3 -m unittest discover -s port/ruyi -p 'test_*.py' -v
       - name: Prepare pinned ARM64 userspace
         run: |
           python3 port/ruyi/prepare_rootfs.py artifacts

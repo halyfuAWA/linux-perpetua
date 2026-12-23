@@ -13,7 +13,7 @@ The initial workflow prepares an official ARM64 OpenWrt userspace and records it
 - Add a ruyi device entry and an SM8650 configuration fragment.
 - Build and validate the DTB and kernel.
 - Establish USB console or USB networking with an initramfs.
-- Integrate OpenWrt init and firmware loading.
+- Stage ADSP firmware locally from a verified private source when needed; this tool maps Xiaomi MDT metadata names to Linux `.mbn` requests, preserves `.bNN` segment names, validates ELF32/LE `PT_LOAD` segment sizes, and stages ADSP plus ADSP-DTB only after all inputs validate. It neither fetches nor bundles firmware; keep source and destination private. Synthetic tests cover mappings, invalid metadata, missing segments and wrong sizes.
 - Validate charging, thermals, modem data and Wi-Fi AP operation.
 
 A generic armsr rootfs supplies userspace. Its packaged kernel modules are built for the OpenWrt release kernel and must not be loaded into the Perpetua kernel. Required modules must be built from the matching kernel source and configuration. Normal OpenWrt sysupgrade support is not implemented.
@@ -27,3 +27,7 @@ A pinned official OpenWrt 24.10.4 rootfs can be prepared with `prepare_rootfs.py
 Run `python3 port/ruyi/prepare_rootfs.py OUTPUT_DIRECTORY` from the repository root. The downloaded initramfs archive is left unchanged. The configured archive can be produced with `python3 port/ruyi/configure_rootfs.py OUTPUT_DIRECTORY/openwrt-24.10.4-armsr-armv8-rootfs.cpio.gz OUTPUT_DIRECTORY/ruyi-openwrt-rootfs.cpio`. Boot integration is a subsequent step.
 
 Run `python3 port/ruyi/collect_device.py --adb /path/to/adb --output /private/path` with an authorized connected phone to collect read-only diagnostic data. Collected material can contain device identifiers and must be reviewed before publication.
+
+## Private ADSP firmware staging
+
+`stage_adsp_firmware.py SOURCE DESTINATION` locally maps Xiaomi MDT metadata names to Linux `.mbn` requests, preserves `.bNN` segment names, validates ELF32/LE `PT_LOAD` segment sizes, and stages ADSP plus ADSP-DTB only after all inputs validate. It neither fetches nor bundles firmware; keep source and destination private. Synthetic tests cover mappings, invalid metadata, missing segments and wrong sizes.
