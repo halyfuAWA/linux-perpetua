@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+/dts-v1/;
+
+/* Temporary SM8650 compile baseline. Hardware nodes are not yet ruyi support. */
+#include "sm8650-mtp.dts"
+
+/ {
+	model = "Xiaomi MIX Flip (ruyi) compile baseline";
+	compatible = "xiaomi,ruyi", "qcom,sm8650";
+};

@@ -1,0 +1,5 @@
+# Xiaomi MIX Flip 1 (ruyi)
+name='Xiaomi MIX Flip 1'
+vendor=qcom
+soc=sm8650
+boot=android-gki

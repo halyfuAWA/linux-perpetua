@@ -13,13 +13,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld llvm flex bison bc libssl-dev libelf-dev gcc-aarch64-linux-gnu
-      - name: Configure ARM64 baseline
+      - name: Configure ruyi compile baseline
         run: |
-          make O=out ARCH=arm64 LLVM=1 defconfig
+          ARCH=arm64 LLVM=1 devices/config ruyi out
           scripts/config --file out/.config --disable DEBUG_INFO --disable DEBUG_INFO_BTF --disable DEBUG_INFO_BTF_MODULES
           make O=out ARCH=arm64 LLVM=1 olddefconfig
-      - name: Build kernel and reference SM8650 DTB
-        run: make O=out ARCH=arm64 LLVM=1 -j$(nproc) Image qcom/sm8650-mtp.dtb
+      - name: Build kernel and ruyi baseline DTB
+        run: make O=out ARCH=arm64 LLVM=1 -j$(nproc) Image qcom/sm8650-xiaomi-ruyi.dtb
       - name: Record limitations
         run: |
           mkdir -p artifacts
