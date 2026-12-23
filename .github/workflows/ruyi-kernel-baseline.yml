@@ -4,7 +4,24 @@ on:
 permissions:
   contents: read
 jobs:
+  dtb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install device tree compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler gcc
+      - name: Compile and validate Ruyi board overrides
+        run: |
+          mkdir -p out-dtb
+          cpp -nostdinc -undef -D__DTS__ -x assembler-with-cpp -I include -I scripts/dtc/include-prefixes arch/arm64/boot/dts/qcom/sm8650-xiaomi-ruyi.dts > out-dtb/ruyi.dts
+          dtc -I dts -O dtb -o out-dtb/ruyi.dtb out-dtb/ruyi.dts
+          python3 port/ruyi/validate_dtb.py out-dtb/ruyi.dtb
+          python3 -m unittest discover -s port/ruyi -p 'test_*.py' -v
   kernel:
+    needs: dtb
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -27,6 +44,8 @@ jobs:
           PATH="/tmp/ruyi-schema/bin:$PATH" make O=out ARCH=arm64 LLVM=1 dt_binding_check DT_SCHEMA_FILES=display/panel/xiaomi,n8.yaml
       - name: Build kernel and ruyi baseline DTB
         run: make O=out ARCH=arm64 LLVM=1 -j$(nproc) Image qcom/sm8650-xiaomi-ruyi.dtb
+      - name: Validate compiled kernel DTB
+        run: python3 port/ruyi/validate_dtb.py out/arch/arm64/boot/dts/qcom/sm8650-xiaomi-ruyi.dtb
       - name: Record limitations
         run: |
           mkdir -p artifacts

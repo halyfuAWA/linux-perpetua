@@ -10,6 +10,46 @@
 	compatible = "xiaomi,ruyi", "qcom,sm8650";
 };
 
+/* Match the reserved extent in the collected stock Ruyi FDT. */
+&adspslpi_mem {
+	reg = <0 0x9df00000 0 0x4800000>;
+};
+
+/* Stock Ruyi disables the second PCIe controller and external SD slot. */
+&pcie1 {
+	status = "disabled";
+};
+
+&pcie1_phy {
+	status = "disabled";
+};
+
+&sdhc_2 {
+	status = "disabled";
+};
+
+/* Ruyi uses CS35L43 amplifiers. The inherited MTP WSA topology is unused. */
+&{/sound} {
+	status = "disabled";
+};
+
+&swr0 {
+	status = "disabled";
+};
+
+/* N8 panel supplies and graph endpoints still need board-specific wiring. */
+&mdss_dsi0 {
+	status = "disabled";
+
+	panel@0 {
+		status = "disabled";
+	};
+};
+
+&mdss_dsi0_phy {
+	status = "disabled";
+};
+
 /* Stock Ruyi L14B supplies the inner touchscreen AVDD at 3.3 V. */
 &vreg_l14b_3p2 {
 	regulator-name = "vreg_l14b_3p3";
@@ -29,4 +69,49 @@
 /* SPI8 at 0x880000 serves the cover touchscreen. Parent enabled by MTP. */
 &spi8 {
 	status = "okay";
+};
+
+/* Stock ruyi uses the eUSB2 path and disables the SuperSpeed PHY. */
+&{/pmic-glink/connector@0/ports} {
+	/delete-node/ port@1;
+};
+
+&pm8550b_eusb2_repeater {
+	vdd18-supply = <&vreg_l15b_1p8>;
+	vdd3-supply = <&vreg_l5b_3p1>;
+
+	qcom,tune-usb2-amplitude = /bits/ 8 <0x0f>;
+	qcom,tune-res-fsdif = /bits/ 8 <0x04>;
+	qcom,tune-usb2-disc-thres = /bits/ 8 <0x07>;
+	qcom,squelch-detector-bp = <(-4000)>;
+	qcom,tune-usb2-preem = /bits/ 8 <0x07>;
+};
+
+&usb_1 {
+	phys = <&usb_1_hsphy>;
+	phy-names = "usb2-phy";
+	maximum-speed = "high-speed";
+	qcom,select-utmi-as-pipe-clk;
+
+	ports {
+		/delete-node/ port@1;
+	};
+};
+
+&usb_1_hsphy {
+	vdd-supply = <&vreg_l1i_0p88>;
+	vdda12-supply = <&vreg_l3i_1p2>;
+	phys = <&pm8550b_eusb2_repeater>;
+};
+
+&usb_dp_qmpphy {
+	status = "disabled";
+
+	ports {
+		/delete-node/ port@1;
+	};
+};
+
+&usb_dp_qmpphy_out {
+	/delete-property/ remote-endpoint;
 };
