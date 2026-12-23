@@ -30,11 +30,14 @@ FIREWALL = """config zone
 \toption output 'ACCEPT'
 \toption forward 'REJECT'
 """
+# Empty dnsmasq options suppress the default route and resolver on this link.
 DHCP = """config dhcp 'usb'
-\toption interface 'usb'
-\toption start '100'
-\toption limit '32'
-\toption leasetime '12h'
+	option interface 'usb'
+	option start '100'
+	option limit '32'
+	option leasetime '12h'
+	list dhcp_option 'option:router'
+	list dhcp_option 'option:dns-server'
 """
 GADGET_INIT = """#!/bin/sh /etc/rc.common
 

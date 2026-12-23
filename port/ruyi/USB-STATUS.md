@@ -14,11 +14,13 @@ OpenWrt `config_generate` exits early when both network and system files
 already exist. The ECM service starts at S19, before S20 network, and is
 invoked again on a `gadget` add event when the UDC appears later. Both paths
 use the same locked setup. The `usb` interface requests `192.168.7.1/24` on
-`usb0` with DHCP. The USB firewall zone permits device input but not
-forwarding. `firewall4` uses an `inet` nftables ruleset with conntrack, NAT,
-masquerade, rate limiting and reject expressions. The kernel fragment makes
-these features built-in so early firewall setup does not depend on the
-incompatible release-kernel modules packaged in the OpenWrt rootfs.
+`usb0` with DHCP. This management-only lease omits the default gateway and
+DNS server, so it does not advertise the phone as the host's uplink. The USB
+firewall zone permits device input but not forwarding. `firewall4` uses an
+`inet` nftables ruleset with conntrack, NAT, masquerade, rate limiting and
+reject expressions. The kernel fragment makes these features built-in so
+early firewall setup does not depend on the incompatible release-kernel
+modules packaged in the OpenWrt rootfs.
 
 ## Supplies and tuning
 The stock FDT resolves the HS PHY supplies to PM8550VE L1I and L3I and the

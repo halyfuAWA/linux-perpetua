@@ -34,6 +34,19 @@ class RootfsTests(unittest.TestCase):
         self.assertIn(b"option input 'ACCEPT'", firewall)
         self.assertIn(b"option forward 'REJECT'", firewall)
 
+    def test_usb_dhcp_does_not_advertise_gateway_or_dns(self):
+        regular = stat.S_IFREG | 0o644
+        original = b"config dhcp 'lan'\n\toption interface 'lan'\n"
+        entries = {"init": (regular | 0o100, 0, 0, 1, 0, 0, 0, 0, 0, b""),
+                   "etc/config/firewall": (regular, 0, 0, 1, 0, 0, 0, 0, 0, b""),
+                   "etc/config/dhcp": (regular, 0, 0, 1, 0, 0, 0, 0, 0, original)}
+        configure_entries(entries)
+        preserved, usb = parse_newc(encode_newc(entries))["etc/config/dhcp"][9].split(b"config dhcp 'usb'\n")
+        self.assertEqual(preserved, original + b"\n")
+        self.assertIn(b"\toption interface 'usb'", usb)
+        self.assertIn(b"\tlist dhcp_option 'option:router'", usb.splitlines())
+        self.assertIn(b"\tlist dhcp_option 'option:dns-server'", usb.splitlines())
+
     def test_late_gadget_event_binds_once(self):
         # Exercise the generated shell paths on a temporary filesystem.
         with tempfile.TemporaryDirectory() as workdir:

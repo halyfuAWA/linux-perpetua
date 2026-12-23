@@ -20,7 +20,10 @@ jobs:
           entries = parse_newc(Path("artifacts/ruyi-openwrt-rootfs.cpio").read_bytes())
           assert "init" in entries
           assert b"192.168.7.1" in entries["etc/config/network"][9]
-          assert b"interface 'usb'" in entries["etc/config/dhcp"][9]
+          usb_dhcp = entries["etc/config/dhcp"][9].split(b"config dhcp 'usb'\n", 1)[1].splitlines()
+          assert b"\toption interface 'usb'" in usb_dhcp
+          assert b"\tlist dhcp_option 'option:router'" in usb_dhcp
+          assert b"\tlist dhcp_option 'option:dns-server'" in usb_dhcp
           firewall = entries["etc/config/firewall"][9]
           assert b"option name 'usb'" in firewall and b"list network 'usb'" in firewall
           assert b"option input 'ACCEPT'" in firewall and b"option forward 'REJECT'" in firewall
