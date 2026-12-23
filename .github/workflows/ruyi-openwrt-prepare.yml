@@ -1,0 +1,22 @@
+name: Prepare ruyi OpenWrt userspace
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  userspace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate preparation scripts
+        run: python3 -m py_compile port/ruyi/prepare_rootfs.py port/ruyi/collect_device.py
+      - name: Prepare pinned ARM64 userspace
+        run: python3 port/ruyi/prepare_rootfs.py artifacts
+      - name: Include current limitations
+        run: cp port/ruyi/README.md artifacts/README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ruyi-openwrt-userspace-only
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,35 @@
+name: Ruyi SM8650 kernel baseline
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm flex bison bc libssl-dev libelf-dev gcc-aarch64-linux-gnu
+      - name: Configure ARM64 baseline
+        run: |
+          make O=out ARCH=arm64 LLVM=1 defconfig
+          scripts/config --file out/.config --disable DEBUG_INFO --disable DEBUG_INFO_BTF --disable DEBUG_INFO_BTF_MODULES
+          make O=out ARCH=arm64 LLVM=1 olddefconfig
+      - name: Build kernel and reference SM8650 DTB
+        run: make O=out ARCH=arm64 LLVM=1 -j$(nproc) Image qcom/sm8650-mtp.dtb
+      - name: Record limitations
+        run: |
+          mkdir -p artifacts
+          cp out/arch/arm64/boot/Image artifacts/
+          cp out/arch/arm64/boot/dts/qcom/sm8650-mtp.dtb artifacts/
+          cp out/.config artifacts/kernel.config
+          git rev-parse HEAD > artifacts/source-commit.txt
+          printf '%s\n' 'Build validation only. MTP reference DTB is not a ruyi DTB. No boot image is supplied. Do not flash these artifacts.' > artifacts/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sm8650-build-validation-only
+          path: artifacts/
+          if-no-files-found: error
