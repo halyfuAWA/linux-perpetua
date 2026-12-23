@@ -712,16 +712,6 @@
 	status = "okay";
 };
 
-/* Ruyi uses GENI SPI4 for the inner Synaptics TCM touchscreen. */
-&spi4 {
-	status = "okay";
-};
-
-/* Ruyi uses GENI SPI8 for the cover-display Goodix touchscreen. */
-&spi8 {
-	status = "okay";
-};
-
 &remoteproc_adsp {
 	firmware-name = "qcom/sm8650/adsp.mbn",
 			"qcom/sm8650/adsp_dtb.mbn";

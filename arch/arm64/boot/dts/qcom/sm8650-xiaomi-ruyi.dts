@@ -9,3 +9,17 @@
 	model = "Xiaomi MIX Flip (ruyi) compile baseline";
 	compatible = "xiaomi,ruyi", "qcom,sm8650";
 };
+
+/* Stock Ruyi FDT places the inner touchscreen on SPI4 at 0xa90000. */
+&qupv3_id_0 {
+	status = "okay";
+};
+
+&spi4 {
+	status = "okay";
+};
+
+/* SPI8 at 0x880000 serves the cover touchscreen. Parent enabled by MTP. */
+&spi8 {
+	status = "okay";
+};
