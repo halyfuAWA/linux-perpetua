@@ -30,10 +30,21 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld llvm flex bison bc libssl-dev libelf-dev gcc-aarch64-linux-gnu
-      - name: Prepare verified OpenWrt initramfs
+      - name: Prepare verified Ruyi OpenWrt initramfs
         run: |
           python3 port/ruyi/prepare_rootfs.py openwrt-rootfs
-          python3 -c 'import gzip; from pathlib import Path; from port.ruyi.prepare_rootfs import NAME; source = Path("openwrt-rootfs") / NAME; data = gzip.decompress(source.read_bytes()); assert data[:6] in (b"070701", b"070702"), "Expected newc archive"; Path("openwrt-rootfs/rootfs.cpio").write_bytes(data)'
+          python3 port/ruyi/configure_rootfs.py openwrt-rootfs/openwrt-24.10.4-armsr-armv8-rootfs.cpio.gz openwrt-rootfs/rootfs.cpio
+          python3 - <<'PY'
+          from pathlib import Path
+          from port.ruyi.configure_rootfs import parse_newc
+          entries = parse_newc(Path("openwrt-rootfs/rootfs.cpio").read_bytes())
+          assert "init" in entries
+          assert b"192.168.7.1" in entries["etc/config/network"][9]
+          assert b"interface 'usb'" in entries["etc/config/dhcp"][9]
+          assert entries["etc/rc.d/S19ruyi-usb-gadget"][9] == b"../init.d/ruyi-usb-gadget"
+          assert entries["etc/rc.d/S20network"][9] == b"../init.d/network"
+          print(f"Validated {len(entries)} configured OpenWrt initramfs entries")
+          PY
       - name: Configure ruyi compile baseline
         run: |
           ARCH=arm64 LLVM=1 devices/config ruyi out
@@ -58,7 +69,8 @@ jobs:
           cp out/arch/arm64/boot/dts/qcom/sm8650-xiaomi-ruyi.dtb artifacts/
           cp out/.config artifacts/kernel.config
           cp openwrt-rootfs/manifest.json artifacts/openwrt-manifest.json
-          cp openwrt-rootfs/*.cpio.gz artifacts/
+          cp openwrt-rootfs/rootfs.cpio artifacts/ruyi-openwrt-rootfs.cpio
+          cp openwrt-rootfs/openwrt-24.10.4-armsr-armv8-rootfs.cpio.gz artifacts/
           git rev-parse HEAD > artifacts/source-commit.txt
           printf '%s\n' 'Compile baseline using MTP hardware nodes. Ruyi wiring remains unverified. No boot image is supplied. Do not flash these artifacts.' > artifacts/README.txt
       - uses: actions/upload-artifact@v4
