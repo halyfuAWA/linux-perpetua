@@ -22,6 +22,8 @@ The first boot should use an initramfs and avoid mounting Android userdata. Stor
 
 ## Local preparation
 
-Run `python3 port/ruyi/prepare_rootfs.py OUTPUT_DIRECTORY` from the repository root. The downloaded initramfs archive is left unchanged. Boot integration is a subsequent step.
+A pinned official OpenWrt 24.10.4 rootfs can be prepared with `prepare_rootfs.py` and passed through `configure_rootfs.py` to add an early ECM configfs gadget, a static `192.168.7.1/24` interface and DHCP service. The gadget starts before netifd. This supplies the userspace configuration only. The target USB controller must expose a working UDC and the host must accept the ECM function before USB networking can operate.
+
+Run `python3 port/ruyi/prepare_rootfs.py OUTPUT_DIRECTORY` from the repository root. The downloaded initramfs archive is left unchanged. The configured archive can be produced with `python3 port/ruyi/configure_rootfs.py OUTPUT_DIRECTORY/openwrt-24.10.4-armsr-armv8-rootfs.cpio.gz OUTPUT_DIRECTORY/ruyi-openwrt-rootfs.cpio`. Boot integration is a subsequent step.
 
 Run `python3 port/ruyi/collect_device.py --adb /path/to/adb --output /private/path` with an authorized connected phone to collect read-only diagnostic data. Collected material can contain device identifiers and must be reviewed before publication.

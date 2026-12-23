@@ -6,8 +6,9 @@ The collected read-only stock FDT configures the DWC3 controller at
 uses UTMI as the pipe clock, and removes the inherited SuperSpeed connector
 and controller graph ports.
 
-## Supplies and tuning
+`configure_rootfs.py` validates the pinned upstream archive hash, parses the compressed newc archive, preserves existing entries, adds the ECM init script and its ordered boot link, configures the `usb0` address and DHCP service, and emits an uncompressed newc archive for the kernel's `INITRAMFS_SOURCE`. The script does not configure the gadget until boot. A UDC must appear under `/sys/class/udc` for it to bind.
 
+## Supplies and tuning
 The stock FDT resolves the HS PHY supplies to PM8550VE L1I and L3I and the
 PM8550B repeater supplies to L15B and L5B. Their inherited mainline regulator
 constraints match the collected values.

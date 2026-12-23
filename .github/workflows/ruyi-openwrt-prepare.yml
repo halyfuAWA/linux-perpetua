@@ -9,9 +9,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate preparation scripts
-        run: python3 -m py_compile port/ruyi/prepare_rootfs.py port/ruyi/collect_device.py
+        run: python3 -m py_compile port/ruyi/prepare_rootfs.py port/ruyi/configure_rootfs.py port/ruyi/collect_device.py
       - name: Prepare pinned ARM64 userspace
-        run: python3 port/ruyi/prepare_rootfs.py artifacts
+        run: |
+          python3 port/ruyi/prepare_rootfs.py artifacts
+          python3 port/ruyi/configure_rootfs.py artifacts/openwrt-24.10.4-armsr-armv8-rootfs.cpio.gz artifacts/ruyi-openwrt-rootfs.cpio
+          python3 - <<'PY'
+          from pathlib import Path
+          from port.ruyi.configure_rootfs import parse_newc
+          entries = parse_newc(Path("artifacts/ruyi-openwrt-rootfs.cpio").read_bytes())
+          assert "init" in entries
+          assert b"192.168.7.1" in entries["etc/config/network"][9]
+          assert b"interface 'usb'" in entries["etc/config/dhcp"][9]
+          assert entries["etc/init.d/ruyi-usb-gadget"][0] & 0o111
+          assert entries["etc/rc.d/S19ruyi-usb-gadget"][9] == b"../init.d/ruyi-usb-gadget"
+          assert entries["etc/rc.d/S20network"][9] == b"../init.d/network"
+          print(f"Validated {len(entries)} initramfs entries and USB ECM boot configuration")
+          PY
       - name: Include current limitations
         run: cp port/ruyi/README.md artifacts/README.md
       - uses: actions/upload-artifact@v4
