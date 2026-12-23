@@ -26,5 +26,14 @@ support and can be represented as an upstream board override. Do not copy
 `orientation-gpios = <&tlmm 29 ...>` from SM8650 MTP: the Ruyi FDT does not
 associate GPIO29 with UCSI orientation, and its pinctrl states alone do not
 prove signal polarity or role. Do not enable SuperSpeed until the board path is
-verified. Neither these static FDT facts nor a successful DTB build proves
-UDC binding, host enumeration, ECM, or DHCP operation.
+verified.
+
+The Ruyi override removes the MTP parent's `orientation-gpios` property.
+In this kernel, `pmic_glink_ucsi_probe()` iterates connector children and calls
+`devm_gpiod_get_index_optional()` on the auxiliary UCSI device. PMIC GLINK shares
+the parent's firmware node with that device, so the inherited property can
+cause GPIO29 to be requested as an orientation input. The compiled-DTB validator
+checks the PMIC GLINK node and its children for this unverified property.
+
+UDC binding, host enumeration, ECM, and DHCP operation still require runtime
+verification.

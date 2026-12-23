@@ -89,6 +89,18 @@ class UsbDtbTests(unittest.TestCase):
                 nodes[path] = {}
                 self.assertTrue(validate_usb(nodes))
 
+    def test_reject_inherited_orientation_gpio(self):
+        for path in ("/pmic-glink", "/pmic-glink/connector@0"):
+            with self.subTest(path=path):
+                nodes = usb_nodes()
+                nodes[path] = {
+                    "orientation-gpios": struct.pack(">3I", 9, 29, 0),
+                }
+                self.assertIn(
+                    f"Unverified UCSI orientation GPIO at {path}",
+                    validate_usb(nodes),
+                )
+
     def test_reject_mtp_tuning_and_voltage(self):
         for path, prop, value in (
                 (REPEATER, "qcom,tune-usb2-preem", b"\x05"),

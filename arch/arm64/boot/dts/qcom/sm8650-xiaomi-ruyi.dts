@@ -71,6 +71,11 @@
 	status = "okay";
 };
 
+/* Stock Ruyi provides no GPIO29 UCSI orientation wiring. */
+&{/pmic-glink} {
+	/delete-property/ orientation-gpios;
+};
+
 /* Stock ruyi uses the eUSB2 path and disables the SuperSpeed PHY. */
 &{/pmic-glink/connector@0/ports} {
 	/delete-node/ port@1;

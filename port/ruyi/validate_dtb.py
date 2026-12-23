@@ -58,6 +58,10 @@ def validate_usb(nodes):
             errors.append(f"Unexpected SuperSpeed graph port {path}")
     if "remote-endpoint" in nodes.get(ssphy + "/ports/port@0/endpoint", {}):
         errors.append("Disabled QMP PHY still links to the USB connector")
+    for path, props in nodes.items():
+        if (path == "/pmic-glink" or path.startswith("/pmic-glink/")) and (
+                "orientation-gpios" in props):
+            errors.append(f"Unverified UCSI orientation GPIO at {path}")
     return errors
 
 
