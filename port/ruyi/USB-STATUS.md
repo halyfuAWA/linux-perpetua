@@ -54,6 +54,15 @@ and UCSI remains inherited, including the MTP orientation GPIO. Ruyi Type-C
 firmware integration, connector events, VBUS control and charging require
 further evidence and runtime validation.
 
+The Ruyi kernel fragment enables the ADSP remoteproc PAS driver, sysmon,
+SMEM-backed GLINK, QRTR/SMD transport and PDR helpers as built-ins. The
+inherited MTP ADSP node names `qcom/sm8650/adsp.mbn` and
+`qcom/sm8650/adsp_dtb.mbn`, which are required by the PMIC GLINK charger
+service path `tms/servreg` / `msm/adsp/charger_pd`. The OpenWrt initramfs
+currently does not provide those firmware files. The merged kernel
+configuration is checked after `olddefconfig` in the kernel workflow, while
+firmware availability and PMIC GLINK operation still need separate validation.
+
 The remaining downstream repeater register overrides and the separate
 `qcom,param-override-seq-host-ms` sequence require additional driver and
 binding analysis. Mainline currently supplies generic initialization for

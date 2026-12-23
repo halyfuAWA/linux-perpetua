@@ -52,6 +52,9 @@ jobs:
           scripts/config --file out/.config --set-str INITRAMFS_SOURCE "$(realpath openwrt-rootfs/rootfs.cpio)"
           make O=out ARCH=arm64 LLVM=1 olddefconfig
           test "$(scripts/config --file out/.config --state DRM_PANEL_XIAOMI_N8)" = y
+          for symbol in REMOTEPROC QCOM_Q6V5_PAS QCOM_SYSMON RPMSG_QCOM_GLINK_SMEM QRTR QRTR_SMD QCOM_PDR_HELPERS; do
+            test "$(scripts/config --file out/.config --state "$symbol")" = y
+          done
           # Fixed commands only, with no event-controlled shell inputs.
       - name: Validate panel and USB PHY bindings
         run: |
