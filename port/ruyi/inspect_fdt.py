@@ -54,12 +54,18 @@ def render(value):
 def main():
     nodes = parse_fdt(Path(sys.argv[1]).read_bytes())
     wanted = ("panel", "dsi", "usb", "repeater", "reserved-memory", "regulator", "touch", "synaptics", "goodix", "wifi", "wlan")
+    phandles = {props["phandle"]: path for path, props in nodes.items()
+                if "phandle" in props}
     result = {}
     for path, props in nodes.items():
         compatible = props.get("compatible", b"").decode(errors="replace")
         if path == "/" or any(term in (path + compatible).lower() for term in wanted):
             result[path] = {k: render(v) for k, v in props.items()
                             if k in ("compatible", "model", "status", "reg", "regulator-name", "regulator-min-microvolt", "regulator-max-microvolt", "maximum-speed", "dr_mode", "memory-region", "qcom,mdss-dsi-panel-name", "qcom,mdss-dsi-panel-width", "qcom,mdss-dsi-panel-height", "qcom,mdss-dsi-panel-framerate")}
+            supplies = {name: phandles.get(value) for name, value in props.items()
+                        if name.endswith("-supply")}
+            if supplies:
+                result[path]["supplies"] = supplies
     print(json.dumps({"node_count": len(nodes), "selected": result}, indent=2))
 
 

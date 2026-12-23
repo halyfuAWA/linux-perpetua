@@ -10,6 +10,13 @@
 	compatible = "xiaomi,ruyi", "qcom,sm8650";
 };
 
+/* Stock Ruyi L14B supplies the inner touchscreen AVDD at 3.3 V. */
+&vreg_l14b_3p2 {
+	regulator-name = "vreg_l14b_3p3";
+	regulator-min-microvolt = <3300000>;
+	regulator-max-microvolt = <3300000>;
+};
+
 /* Stock Ruyi FDT places the inner touchscreen on SPI4 at 0xa90000. */
 &qupv3_id_0 {
 	status = "okay";
