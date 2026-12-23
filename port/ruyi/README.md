@@ -18,6 +18,8 @@ The initial workflow prepares an official ARM64 OpenWrt userspace and records it
 
 A generic armsr rootfs supplies userspace. Its packaged kernel modules are built for the OpenWrt release kernel and must not be loaded into the Perpetua kernel. Required modules must be built from the matching kernel source and configuration. Normal OpenWrt sysupgrade support is not implemented.
 
+The private stock Ruyi FDT confirms the USB controller's OTG/role-switch property and a high-speed UCSI-to-DWC3 endpoint link. It does not identify the USB-PHY GPIO29 pinctrl signal as the UCSI orientation GPIO; do not copy the MTP orientation wiring without board evidence. The stock SuperSpeed PHY is disabled, and the initial upstream path remains high-speed-only. See `USB-ROLE.md` for the observations and limits. These facts do not establish runtime UDC, host enumeration, ECM or DHCP operation.
+
 The first boot should use an initramfs and avoid mounting Android userdata. Storage layout changes and persistent rootfs installation remain undecided.
 
 ## Local preparation
