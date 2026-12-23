@@ -39,9 +39,8 @@ def inspect_mdt(metadata: bytes) -> list[tuple[int, int]]:
     return segments
 
 
-def stage_pair(source: Path, destination: Path, source_stem: str, target_stem: str) -> dict:
-    metadata_path = source / f"{source_stem}.mdt"
-    metadata = metadata_path.read_bytes()
+def validate_pair(source: Path, source_stem: str) -> tuple[bytes, list[tuple[int, Path]]]:
+    metadata = (source / f"{source_stem}.mdt").read_bytes()
     segments = inspect_mdt(metadata)
     validated = []
     for index, expected_size in segments:
@@ -52,6 +51,11 @@ def stage_pair(source: Path, destination: Path, source_stem: str, target_stem: s
         if actual_size != expected_size:
             raise ValueError(f"segment {input_path.name} has {actual_size} bytes; expected {expected_size}")
         validated.append((index, input_path))
+    return metadata, validated
+
+
+def stage_pair(source: Path, destination: Path, source_stem: str, target_stem: str) -> dict:
+    metadata, validated = validate_pair(source, source_stem)
     destination.mkdir(parents=True, exist_ok=True)
     outputs = []
     mapped_metadata = destination / f"{target_stem}.mbn"
@@ -64,16 +68,21 @@ def stage_pair(source: Path, destination: Path, source_stem: str, target_stem: s
     return {
         "source": source_stem,
         "target": target_stem,
-        "loadable_segments": len(segments),
+        "loadable_segments": len(validated),
         "files": [{"path": p.name, "size": p.stat().st_size,
                    "sha256": hashlib.sha256(p.read_bytes()).hexdigest()} for p in outputs],
     }
 
 
 def stage(source: Path, destination: Path) -> dict:
-    pairs = [stage_pair(source, destination, "adsp", "adsp"),
-             stage_pair(source, destination, "adsp_dtb", "adsp_dtb")]
-    return {"format": 1, "firmware_directory": "qcom/sm8650", "pairs": pairs}
+    pairs = [("adsp", "adsp"), ("adsp_dtb", "adsp_dtb")]
+    # Validate every input before writing either firmware pair. A bad ADSP-DTB
+    # must not leave a seemingly complete ADSP in the destination.
+    for source_stem, _target_stem in pairs:
+        validate_pair(source, source_stem)
+    results = [stage_pair(source, destination, source_stem, target_stem)
+               for source_stem, target_stem in pairs]
+    return {"format": 1, "firmware_directory": "qcom/sm8650", "pairs": results}
 
 
 def main() -> None:

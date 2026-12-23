@@ -49,6 +49,21 @@ class StageFirmwareTests(unittest.TestCase):
                 stage_pair(source, dest, "adsp", "adsp")
             self.assertFalse(dest.exists())
 
+    def test_stage_validates_both_pairs_before_writing_any_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, dest = root / "src", root / "out"
+            source.mkdir()
+            (source / "adsp.mdt").write_bytes(make_mdt())
+            (source / "adsp.b01").write_bytes(b"data")
+            (source / "adsp.b02").write_bytes(b"xy")
+            (source / "adsp_dtb.mdt").write_bytes(make_mdt())
+            (source / "adsp_dtb.b01").write_bytes(b"data")
+            # The second pair is invalid. The first pair must not be staged.
+            with self.assertRaisesRegex(ValueError, "missing segment adsp_dtb.b02"):
+                stage(source, dest)
+            self.assertFalse(dest.exists())
+
     def test_wrong_segment_size_fails_before_output_creation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
