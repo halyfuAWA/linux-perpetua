@@ -7,8 +7,62 @@ from pathlib import Path
 from inspect_fdt import parse_fdt
 
 
-def validate(nodes):
+def validate_usb(nodes):
     errors = []
+    usb = "/soc@0/usb@a600000"
+    hsphy = "/soc@0/phy@88e3000"
+    ssphy = "/soc@0/phy@88e8000"
+    repeater = "/soc@0/spmi@c400000/pmic@7/phy@fd00"
+    regulators = "/soc@0/rsc@17a00000"
+    expected = {
+        (usb, "status"): b"okay\0",
+        (usb, "maximum-speed"): b"high-speed\0",
+        (usb, "phy-names"): b"usb2-phy\0",
+        (usb, "dr_mode"): b"otg\0",
+        (usb, "usb-role-switch"): b"",
+        (usb, "qcom,select-utmi-as-pipe-clk"): b"",
+        (hsphy, "status"): b"okay\0",
+        (ssphy, "status"): b"disabled\0",
+        (repeater, "qcom,tune-usb2-amplitude"): b"\x0f",
+        (repeater, "qcom,tune-res-fsdif"): b"\x04",
+        (repeater, "qcom,tune-usb2-disc-thres"): b"\x07",
+        (repeater, "qcom,tune-usb2-preem"): b"\x07",
+        (repeater, "qcom,squelch-detector-bp"): struct.pack(">i", -4000),
+    }
+    references = {
+        (usb, "phys"): hsphy,
+        (hsphy, "phys"): repeater,
+        (hsphy, "vdd-supply"): regulators + "/regulators-5/ldo1",
+        (hsphy, "vdda12-supply"): regulators + "/regulators-5/ldo3",
+        (repeater, "vdd18-supply"): regulators + "/regulators-0/ldo15",
+        (repeater, "vdd3-supply"): regulators + "/regulators-0/ldo5",
+    }
+    for key, target in references.items():
+        phandle = nodes.get(target, {}).get("phandle")
+        if phandle is None:
+            errors.append(f"Missing USB dependency {target}")
+        else:
+            expected[key] = phandle
+    for target, voltage in (
+            (regulators + "/regulators-0/ldo5", 3104000),
+            (regulators + "/regulators-0/ldo15", 1800000),
+            (regulators + "/regulators-5/ldo3", 1200000)):
+        for prop in ("regulator-min-microvolt", "regulator-max-microvolt"):
+            expected[(target, prop)] = struct.pack(">I", voltage)
+    for (path, prop), value in expected.items():
+        if nodes.get(path, {}).get(prop) != value:
+            errors.append(f"{path} {prop} differs from Ruyi USB wiring")
+    for path in (usb + "/ports/port@1", ssphy + "/ports/port@1",
+                 "/pmic-glink/connector@0/ports/port@1"):
+        if path in nodes:
+            errors.append(f"Unexpected SuperSpeed graph port {path}")
+    if "remote-endpoint" in nodes.get(ssphy + "/ports/port@0/endpoint", {}):
+        errors.append("Disabled QMP PHY still links to the USB connector")
+    return errors
+
+
+def validate(nodes):
+    errors = validate_usb(nodes)
     expected = {
         ("/", "compatible"): b"xiaomi,ruyi\0qcom,sm8650\0",
         ("/reserved-memory/adspslpi@9df00000", "reg"):

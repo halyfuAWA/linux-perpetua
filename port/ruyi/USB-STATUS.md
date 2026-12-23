@@ -1,0 +1,59 @@
+# Ruyi USB integration
+
+The collected read-only stock FDT configures the DWC3 controller at
+`0x0a600000` for OTG at high speed and disables the QMP SuperSpeed PHY at
+`0x088e8000`. The Ruyi DTS now selects only the eUSB2 HS PHY at `0x088e3000`,
+uses UTMI as the pipe clock, and removes the inherited SuperSpeed connector
+and controller graph ports.
+
+## Supplies and tuning
+
+The stock FDT resolves the HS PHY supplies to PM8550VE L1I and L3I and the
+PM8550B repeater supplies to L15B and L5B. Their inherited mainline regulator
+constraints match the collected values.
+
+| Consumer | Supply | Rail | Voltage |
+| --- | --- | --- | --- |
+| HS PHY | vdd | L1I | 0.880–0.912 V |
+| HS PHY | vdda12 | L3I | 1.200 V |
+| PM8550B repeater | vdd18 | L15B | 1.800 V |
+| PM8550B repeater | vdd3 | L5B | 3.104 V |
+
+The stock repeater tuning matches `board-downstream.txt` lines 996–1035,
+from public downstream commit `25446a168427695fed4adecb61fd63926f12bc17`.
+The standard device and host sequences agree on the five settings supported
+by the existing mainline repeater binding.
+
+| Mainline property | Register offset | Value |
+| --- | --- | --- |
+| qcom,tune-usb2-amplitude | 0x51 | 0x0f |
+| qcom,tune-res-fsdif | 0x52 | 0x04 |
+| qcom,tune-usb2-disc-thres | 0x53 | 0x07 |
+| qcom,squelch-detector-bp | 0x54 | -4000 basis points, register value 2 |
+| qcom,tune-usb2-preem | 0x57 | 0x07 |
+
+The four unsigned tuning properties use 8-bit DTS cells because the driver
+reads them with `of_property_read_u8()`.
+
+## Validation and remaining work
+
+`validate_dtb.py` checks the compiled USB PHY references, repeater supplies,
+fixed supply voltages, tuning values and widths, disabled QMP PHY, and
+removed SuperSpeed graph links. The kernel workflow runs this validator on
+both the standalone DTB and the kernel build's DTB. Synthetic regression
+tests cover stale SuperSpeed references, wrong supplies and tuning widths.
+
+The DTS still includes the MTP board. USB role switching through PMIC GLINK
+and UCSI remains inherited, including the MTP orientation GPIO. Ruyi Type-C
+firmware integration, connector events, VBUS control and charging require
+further evidence and runtime validation.
+
+The remaining downstream repeater register overrides and the separate
+`qcom,param-override-seq-host-ms` sequence require additional driver and
+binding analysis. Mainline currently supplies generic initialization for
+those registers. The current DTS translates the five existing binding
+properties only.
+
+Kernel and DTB compilation establish source-level checks. Hardware boot,
+USB enumeration, role switching and electrical compliance remain untested.
+Android A/B, C-slot and boot-image design remain deferred.

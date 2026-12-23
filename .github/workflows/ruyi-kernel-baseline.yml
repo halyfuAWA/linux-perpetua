@@ -37,11 +37,11 @@ jobs:
           make O=out ARCH=arm64 LLVM=1 olddefconfig
           test "$(scripts/config --file out/.config --state DRM_PANEL_XIAOMI_N8)" = y
           # Fixed commands only, with no event-controlled shell inputs.
-      - name: Validate panel binding
+      - name: Validate panel and USB PHY bindings
         run: |
           python3 -m venv /tmp/ruyi-schema
           /tmp/ruyi-schema/bin/pip install dtschema
-          PATH="/tmp/ruyi-schema/bin:$PATH" make O=out ARCH=arm64 LLVM=1 dt_binding_check DT_SCHEMA_FILES=display/panel/xiaomi,n8.yaml
+          PATH="/tmp/ruyi-schema/bin:$PATH" make O=out ARCH=arm64 LLVM=1 dt_binding_check DT_SCHEMA_FILES='display/panel/xiaomi,n8.yaml:phy/qcom,snps-eusb2-phy.yaml:phy/qcom,snps-eusb2-repeater.yaml'
       - name: Build kernel and ruyi baseline DTB
         run: make O=out ARCH=arm64 LLVM=1 -j$(nproc) Image qcom/sm8650-xiaomi-ruyi.dtb
       - name: Validate compiled kernel DTB
