@@ -22,6 +22,10 @@ class RootfsTests(unittest.TestCase):
         self.assertEqual(entries["etc/rc.d/S19ruyi-usb-gadget"][9], b"../init.d/ruyi-usb-gadget")
         self.assertTrue(stat.S_ISDIR(entries["etc/hotplug.d/gadget"][0]))
         self.assertEqual(entries["etc/hotplug.d/gadget/20-ruyi-usb"][9], GADGET_HOTPLUG.encode())
+        self.assertIn(b"config interface 'loopback'", entries["etc/config/network"][9])
+        self.assertIn(b"option device 'lo'", entries["etc/config/network"][9])
+        self.assertIn(b"option ipaddr '127.0.0.1'", entries["etc/config/network"][9])
+        self.assertIn(b"config interface 'usb'", entries["etc/config/network"][9])
         self.assertIn(b"option device 'usb0'", entries["etc/config/network"][9])
         self.assertIn(b"option interface 'usb'", entries["etc/config/dhcp"][9])
 

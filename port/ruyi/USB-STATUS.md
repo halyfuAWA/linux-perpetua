@@ -8,10 +8,13 @@ and controller graph ports.
 
 `configure_rootfs.py` validates the pinned upstream archive hash and emits an
 uncompressed newc archive for the kernel's `INITRAMFS_SOURCE`. The original
-`/init` switches to tmpfs and starts `/sbin/init`. OpenWrt starts the ECM
-service at S19, before S20 network, and invokes it again on a `gadget` add
-event when the UDC appears later. Both paths use the same locked setup.
-The OpenWrt `usb` interface requests `192.168.7.1/24` on `usb0` with DHCP.
+`/init` switches to tmpfs and starts `/sbin/init`. A generated network file
+contains explicit loopback and USB interface stanzas; this matters because
+OpenWrt `config_generate` exits early when both network and system files
+already exist. The ECM service starts at S19, before S20 network, and is
+invoked again on a `gadget` add event when the UDC appears later. Both paths
+use the same locked setup. The `usb` interface requests `192.168.7.1/24` on
+`usb0` with DHCP.
 
 ## Supplies and tuning
 The stock FDT resolves the HS PHY supplies to PM8550VE L1I and L3I and the
@@ -69,6 +72,9 @@ binding analysis. Mainline currently supplies generic initialization for
 those registers. The current DTS translates the five existing binding
 properties only.
 
-Kernel and DTB compilation establish source-level checks. Hardware boot,
-USB enumeration, role switching and electrical compliance remain untested.
-Android A/B, C-slot and boot-image design remain deferred.
+The currently committed kernel workflow completed successfully at
+https://github.com/halyfuAWA/linux-perpetua/actions/runs/51400168416; its DTB
+and kernel jobs passed. A subsequent userspace fix that seeds the loopback
+configuration has passed all 12 local tests and transformed/round-tripped the
+pinned OpenWrt archive locally, but has not yet been pushed or CI-validated.
+The generated initramfs is not hardware-tested.

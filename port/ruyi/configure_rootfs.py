@@ -11,7 +11,13 @@ VERSION = "24.10.4"
 NAME = f"openwrt-{VERSION}-armsr-armv8-rootfs.cpio.gz"
 SHA256 = "4463883ca8a62772e1a7c4e6400cf6f263628efdbaebabfb3fc7de7b6b36fd44"
 URL = f"https://downloads.openwrt.org/releases/{VERSION}/targets/armsr/armv8/{NAME}"
-NETWORK = """config interface 'usb'
+NETWORK = """config interface 'loopback'
+\toption device 'lo'
+\toption proto 'static'
+\toption ipaddr '127.0.0.1'
+\toption netmask '255.0.0.0'
+
+config interface 'usb'
 \toption device 'usb0'
 \toption proto 'static'
 \toption ipaddr '192.168.7.1'
