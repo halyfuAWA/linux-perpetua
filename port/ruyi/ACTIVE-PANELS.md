@@ -29,7 +29,7 @@ entries agree.
 | `vddd` | `pm_v6g_l2` | `ldog2` | 1.250 V |
 | `vci` | `pm_humu_l13` | `ldob13` | 3.000 V |
 
-- Mainline SM8650 MTP regulator instances are mapped: `d` has only LDO1; `g` has LDO1 and LDO3. It has no D LDO3 or G LDO2 node. The live stock FDT unambiguously reports `L3D` as PM8550VS `ldod3` / 1.800 V and `L2G` as PM8550VS `ldog2` / 1.250 V. Mainline driver uses `pmic5_nldo515`, 320 mV + 8 mV steps, so the neighboring legal voltages are 1.248 V and 1.256 V, not stock 1.250 V. PMIC/resource identity is established; modeling the two regulators and validating their parent-input supplies remain open. L13B still maps exactly to mainline PM8550 LDO13 at 3.000 V. DSI0 and the primary panel remain disabled.
+- Mainline SM8650 MTP regulator instances are mapped: `d` has only LDO1; `g` has LDO1 and LDO3. It has no D LDO3 or G LDO2 node. The live stock FDT unambiguously reports `L3D` as PM8550VS `ldod3` / 1.800 V and `L2G` as PM8550VS `ldog2` / 1.250 V. Mainline driver uses `pmic5_nldo515`, 320 mV + 8 mV steps, so the neighboring legal voltages are 1.248 V and 1.256 V, not stock 1.250 V. PMIC/resource identity is established; modeling the two regulators and validating their parent-input supplies remain open. The inherited MTP `d` node supplies only `vdd-l1` from `vreg_s3c_0p9` (0.912–0.920 V), and its `g` node supplies `vdd-l1`/`vdd-l3` from the same 0.9 V rail; neither is evidence for the stock panel rails, and neither parent can be reused for a 1.25 V LDO output without board-specific evidence. L13B still maps exactly to mainline PM8550 LDO13 at 3.000 V. DSI0 and the primary panel remain disabled.
 
 ## Secondary
 
