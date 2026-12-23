@@ -16,7 +16,7 @@ jobs:
       - name: Configure ruyi compile baseline
         run: |
           ARCH=arm64 LLVM=1 devices/config ruyi out
-          scripts/config --file out/.config --disable DEBUG_INFO --disable DEBUG_INFO_BTF --disable DEBUG_INFO_BTF_MODULES
+          scripts/config --file out/.config --enable DRM_PANEL_XIAOMI_N8 --disable DEBUG_INFO --disable DEBUG_INFO_BTF --disable DEBUG_INFO_BTF_MODULES
           make O=out ARCH=arm64 LLVM=1 olddefconfig
       - name: Build kernel and ruyi baseline DTB
         run: make O=out ARCH=arm64 LLVM=1 -j$(nproc) Image qcom/sm8650-xiaomi-ruyi.dtb
@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p artifacts
           cp out/arch/arm64/boot/Image artifacts/
-          cp out/arch/arm64/boot/dts/qcom/sm8650-mtp.dtb artifacts/
+          cp out/arch/arm64/boot/dts/qcom/sm8650-xiaomi-ruyi.dtb artifacts/
           cp out/.config artifacts/kernel.config
           git rev-parse HEAD > artifacts/source-commit.txt
           printf '%s\n' 'Build validation only. MTP reference DTB is not a ruyi DTB. No boot image is supplied. Do not flash these artifacts.' > artifacts/README.txt
