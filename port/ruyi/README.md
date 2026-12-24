@@ -22,7 +22,7 @@ The private stock Ruyi FDT confirms the USB controller's OTG/role-switch propert
 
 The first boot should use an initramfs and avoid mounting Android userdata. Storage layout changes and persistent rootfs installation remain undecided.
 
-The inner Ruyi touchscreen uses downstream compatible `synaptics,tcm-spi`, while this tree's Synaptics TCM SPI driver matches `syna,s3910` and requests `vdd-supply`, `avdd-supply`, and `reset-gpios`. The cover touchscreen is `goodix,marseille`, which is not matched by the current Goodix Berlin SPI driver. See `TOUCHSCREEN-STATUS.md` for the documented Ruyi wiring and driver comparison. Both SPI controllers are enabled, but touchscreen child nodes and touch functionality remain disabled pending binding and electrical review.
+The inner Ruyi touchscreen uses downstream compatible `synaptics,tcm-spi`, while this tree's Synaptics TCM SPI driver matches `syna,s3910` and requests `vdd-supply`, `avdd-supply`, and `reset-gpios`. The cover touchscreen is `goodix,marseille`. Goodix's vendor guide maps Marseille to GT9615, while this tree's upstream Berlin SPI driver has register-layout support only for GT9897 and GT9916. See `TOUCHSCREEN-STATUS.md` for the documented Ruyi wiring and driver comparison. Both SPI controllers are enabled, but touchscreen child nodes and touch functionality remain disabled pending binding, driver, and electrical review.
 
 ## Local preparation
 
