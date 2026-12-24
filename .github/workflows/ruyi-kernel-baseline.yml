@@ -60,6 +60,13 @@ jobs:
           for symbol in REMOTEPROC QCOM_Q6V5_PAS QCOM_SYSMON RPMSG_QCOM_GLINK_SMEM QRTR QRTR_SMD QCOM_PDR_HELPERS; do
             test "$(scripts/config --file out/.config --state "$symbol")" = y
           done
+          # The initramfs configures ECM before external modules are available.
+          for symbol in USB_GADGET USB_DWC3 USB_DWC3_DUAL_ROLE CONFIGFS_FS USB_LIBCOMPOSITE USB_CONFIGFS USB_CONFIGFS_ECM USB_F_ECM USB_U_ETHER; do
+            if [ "$(scripts/config --file out/.config --state "$symbol")" != y ]; then
+              printf 'Ruyi USB ECM early userspace requires built-in CONFIG_%s\n' "$symbol" >&2
+              exit 1
+            fi
+          done
           # The pinned rootfs ships modules for a different kernel ABI.
           for symbol in NETFILTER_NETLINK NF_CONNTRACK NF_TABLES NF_TABLES_INET \
                         NFT_CT NF_NAT NFT_NAT NFT_MASQ NFT_LIMIT NFT_REJECT_INET; do
