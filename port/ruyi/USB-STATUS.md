@@ -13,7 +13,9 @@ contains explicit loopback and USB interface stanzas; this matters because
 OpenWrt `config_generate` exits early when both network and system files
 already exist. The ECM service starts at S19, before S20 network, and is
 invoked again on a `gadget` add event when the UDC appears later. Both paths
-use the same locked setup. The `usb` interface requests `192.168.7.1/24` on
+use BusyBox `flock` on a shared lock, preventing concurrent gadget setup; the
+pinned rootfs has `/usr/bin/flock` symlinked to BusyBox and lists that applet
+in its package manifest. The USB `usb` interface requests `192.168.7.1/24` on
 `usb0` with DHCP. This management-only lease omits the default gateway and
 DNS server, so it does not advertise the phone as the host's uplink. The USB
 firewall zone permits device input but not forwarding. `firewall4` uses an

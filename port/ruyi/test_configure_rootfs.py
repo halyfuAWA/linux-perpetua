@@ -16,11 +16,17 @@ class RootfsTests(unittest.TestCase):
 
         original_init = file(0o755, b"#!/bin/sh\nexec switch_root /new_root /sbin/init\n")
         entries = {"init": original_init, "etc/config/dhcp": file(0o600, b"config dnsmasq\n"),
-                   "etc/config/firewall": file(0o600, b"config defaults\n\toption input REJECT\n")}
+                   "etc/config/firewall": file(0o600, b"config defaults\n\toption input REJECT\n"),
+                   "usr/bin/flock": (stat.S_IFLNK | 0o777, 0, 0, 1, 0, 0, 0, 0, 0, b"../../bin/busybox"),
+                   "usr/lib/opkg/info/busybox.list": file(0o644, b"/usr/bin/flock\n")}
         configure_entries(entries)
         entries = parse_newc(encode_newc(entries))
         self.assertEqual(entries["init"], original_init)
         self.assertEqual(entries["etc/rc.d/S19ruyi-usb-gadget"][9], b"../init.d/ruyi-usb-gadget")
+        self.assertEqual(entries["usr/bin/flock"][9], b"../../bin/busybox")
+        self.assertIn(b"/usr/bin/flock\n", entries["usr/lib/opkg/info/busybox.list"][9])
+        self.assertTrue(stat.S_ISLNK(entries["usr/bin/flock"][0]))
+        self.assertTrue(stat.S_ISLNK(entries["etc/rc.d/S19ruyi-usb-gadget"][0]))
         self.assertTrue(stat.S_ISDIR(entries["etc/hotplug.d/gadget"][0]))
         self.assertEqual(entries["etc/hotplug.d/gadget/20-ruyi-usb"][9], GADGET_HOTPLUG.encode())
         self.assertIn(b"config interface 'loopback'", entries["etc/config/network"][9])

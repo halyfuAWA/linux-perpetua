@@ -33,7 +33,10 @@ jobs:
           assert entries["etc/init.d/ruyi-usb-gadget"][0] & 0o111
           assert entries["etc/rc.d/S19ruyi-usb-gadget"][9] == b"../init.d/ruyi-usb-gadget"
           assert entries["etc/rc.d/S20network"][9] == b"../init.d/network"
-          print(f"Validated {len(entries)} initramfs entries and USB ECM boot configuration")
+          assert entries["etc/rc.d/S19ruyi-usb-gadget"][0] & 0o170000 == 0o120000
+          assert entries["usr/bin/flock"][9] == b"../../bin/busybox"
+          assert b"/usr/bin/flock\n" in entries["usr/lib/opkg/info/busybox.list"][9]
+          print(f"Validated {len(entries)} initramfs entries, USB ECM boot configuration, and flock dependency")
           PY
       - name: Include current limitations
         run: cp port/ruyi/README.md artifacts/README.md
