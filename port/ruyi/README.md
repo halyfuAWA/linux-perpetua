@@ -22,6 +22,8 @@ The private stock Ruyi FDT confirms the USB controller's OTG/role-switch propert
 
 The first boot should use an initramfs and avoid mounting Android userdata. Storage layout changes and persistent rootfs installation remain undecided.
 
+The inner Ruyi touchscreen uses downstream compatible `synaptics,tcm-spi`, while this tree's Synaptics TCM SPI driver matches `syna,s3910` and requests `vdd-supply`, `avdd-supply`, and `reset-gpios`. The cover touchscreen is `goodix,marseille`, which is not matched by the current Goodix Berlin SPI driver. See `TOUCHSCREEN-STATUS.md` for the documented Ruyi wiring and driver comparison. Both SPI controllers are enabled, but touchscreen child nodes and touch functionality remain disabled pending binding and electrical review.
+
 ## Local preparation
 
 A pinned official OpenWrt 24.10.4 rootfs can be prepared with `prepare_rootfs.py` and passed through `configure_rootfs.py` to add an early ECM configfs gadget, explicit loopback and static `192.168.7.1/24` USB interface, DHCP service, and a firewall zone that permits input only from USB while denying forwarding. The gadget starts before netifd. This supplies userspace configuration only; the target USB controller must expose a working UDC and the host must accept the ECM function before USB networking can operate.
